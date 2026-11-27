@@ -2,6 +2,14 @@
 
 <html lang="ru">
 <head>
+  <script>
+const TUNNEL = "https://correction-broader-recovered-stakeholders.trycloudflare.com";
+
+
+const origFetch = window.fetch;
+window.fetch = (url, opts) => origFetch(typeof url === "string" && url.startsWith("/") ? TUNNEL + url : url, opts);
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
