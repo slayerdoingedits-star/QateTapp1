@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ҚатеТап">
+  <rect width="512" height="512" rx="112" fill="#0b1020"/>
+  <rect x="26" y="26" width="460" height="460" rx="96" fill="#162245" stroke="#ffd166" stroke-width="14"/>
+  <circle cx="238" cy="226" r="126" fill="none" stroke="#ffd166" stroke-width="26"/>
+  <path d="M330 322 L430 428" stroke="#ffd166" stroke-width="34" stroke-linecap="round"/>
+  <path d="M190 168 L190 282 L258 282" fill="none" stroke="#4ade80" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M285 168 L246 234" fill="none" stroke="#4ade80" stroke-width="26" stroke-linecap="round"/>
+</svg>

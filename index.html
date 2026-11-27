@@ -7,7 +7,7 @@
 <meta name="description" content="ҚатеТап — офлайн-тренажёр: Қатені тап / Поймай ошибку">
 <title>ҚатеТап — Қатені тап / Поймай ошибку</title>
 <link rel="manifest" href="/static/manifest.json">
-<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="icon" type="image/svg+xml" href="static/icon.svg">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
 <style>
 :root{
@@ -1256,7 +1256,7 @@ async function checkHealth(){
   if(!state.online){renderStats();return;}
   byId("aiStatus").textContent=t("aiChecking");
   try{
-    var r=await fetch("/api/health",{cache:"no-store"});var j=await r.json();
+    var r=await fetch("api/health",{cache:"no-store"});var j=await r.json();
     aiServerOk=true;aiAvailable=!!j.ai;
   }catch(e){aiServerOk=false;aiAvailable=false;}
   renderStats();
@@ -1275,7 +1275,7 @@ async function generate(){
   var file=byId("teacherFile").files[0];
   if(file)fd.append("file",file);
   try{
-    var r=await fetch("/api/generate-level",{method:"POST",body:fd});
+    var r=await fetch("api/generate-level",{method:"POST",body:fd});
     var j=await r.json();
     if(!r.ok||!j.ok)throw new Error(j.error||"error");
     previewLevel=j.level;renderPreview();
@@ -1373,7 +1373,7 @@ if(state.session&&state.session.queue&&state.session.queue.some(function(q){retu
 }
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+    navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});
   });
 }
 window.QateTapBridge={
@@ -1401,8 +1401,8 @@ window.QateTapBridge={
 };
 })();
 </script>
-<script src="/static/social.js?v=8"></script>
-<script src="/static/manual.js?v=8"></script>
-<script src="/static/selfgen.js?v=12"></script>
+<script src="static/social.js?v=9"></script>
+<script src="static/manual.js?v=9"></script>
+<script src="static/selfgen.js?v=13"></script>
 </body>
 </html>
