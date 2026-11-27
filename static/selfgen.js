@@ -101,6 +101,7 @@ async function generate(){
   try{
     var r=await fetch("https://trycloudflare.com",{method:"POST",body:fd}),j=await r.json();
 
+
     if(!r.ok||!j.ok)throw new Error(j.error||"error");
     var lv=j.level;lv.id="lvl-self-"+Date.now();lv.self=true;
     B.setPreview(lv);B.publish(true);B.playLevel(lv.id);
