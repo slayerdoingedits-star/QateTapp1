@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="ҚатеТап — офлайн-тренажёр: Қатені тап / Поймай ошибку">
+<title>ҚатеТап — Қатені тап / Поймай ошибку</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<style>
+:root{
+  --bg:#0b1020;--bg2:#111a31;--card:#151f39;--card2:#1b2746;--line:#2b3a5e;
+  --txt:#eef3ff;--muted:#a7b4d0;--accent:#ffd166;--green:#4ade80;--red:#fb7185;
+  --blue:#60a5fa;--violet:#c4b5fd;--shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 10% -10%,#1b2b52 0%,transparent 60%),var(--bg);
+  color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  min-height:100vh;padding-bottom:36px;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* header */
+.topbar{background:rgba(11,16,32,.92);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand-mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,var(--accent),#ff9f68);color:#172033;display:grid;place-items:center;font-weight:900;font-size:28px;box-shadow:var(--shadow);transform:rotate(-4deg)}
+.brand h1{margin:0;font-size:30px;line-height:1;letter-spacing:-1px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12px;letter-spacing:.4px}
+.header-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lang-switch,.mode-switch{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.lang-switch button,.mode-switch button{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 11px;font-weight:700;font-size:13px}
+.lang-switch button.on{background:var(--accent);color:#172033}
+.mode-switch button.on{background:var(--blue);color:#081225}
+.stats{display:flex;gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 11px;min-width:72px;text-align:center}
+.stat-label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.stat strong{font-size:18px;line-height:1.2}
+#comboValue.hot{color:var(--accent)}
+.hearts{letter-spacing:1px;font-size:17px;line-height:1.4;white-space:nowrap}
+.profile-chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;color:var(--txt);font-size:12px;font-weight:700;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-chip:hover{border-color:var(--violet)}
+.profile-chip b{color:var(--violet)}
+
+/* tabs */
+.tabs{max-width:1180px;margin:18px auto 0;padding:0 16px;display:flex;gap:8px}
+.tabs button{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:12px;font-weight:700}
+.tabs button.on{background:var(--violet);color:#171033;border-color:var(--violet)}
+.tab-panel{margin-top:14px}
+
+/* profile */
+.profile-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.profile-head .spacer{flex:1;min-width:40px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:700px){.profile-grid{grid-template-columns:1fr}}
+.profile-grid label{margin-top:12px}
+.consentbox{border:1px solid var(--line);border-radius:12px;background:#101a34;padding:12px;margin-top:14px}
+.consentbox label{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:var(--txt);margin:0;font-weight:600}
+.consentbox input{width:18px;height:18px;flex:0 0 auto;margin-top:2px;accent-color:var(--violet)}
+.consentbox p{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.profile-mini{display:none;margin-top:12px}
+.profile-collapsed .profile-body{display:none}
+.profile-collapsed .profile-mini{display:block}
+.profile-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.profile-summary span{background:#101a34;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px}
+
+/* layout */
+.grid{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.topbar-inner{gap:10px}.brand h1{font-size:24px}}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.panel label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:12px 0 6px;font-weight:700}
+.panel label:first-child{margin-top:0}
+input,select,textarea{width:100%;background:#0e1730;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:110px;line-height:1.5}
+.badge{display:inline-flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;margin-top:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--green)}.dot.off{background:var(--red)}
+.mini{font-size:12px;color:var(--muted);margin:10px 0 0}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-weight:800;margin-bottom:8px}
+.statement{background:linear-gradient(145deg,#1a2545,#151f39);margin-bottom:14px}
+.statement .body{white-space:pre-line;font-size:15px}
+.card-title{font-weight:800;font-size:16px;margin:0 0 8px}
+
+/* steps */
+.steps{display:grid;gap:8px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;transition:.15s;text-align:left;width:100%}
+.step:hover{border-color:var(--blue);transform:translateX(2px)}
+.step.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,209,102,.18)}
+.step.good{border-color:var(--green);background:rgba(74,222,128,.10)}
+.step.bad{border-color:var(--red);background:rgba(251,113,133,.10)}
+.step .num{flex:0 0 28px;height:28px;border-radius:8px;background:#0e1730;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--muted)}
+.step.sel .num{background:var(--accent);color:#172033}
+.step.good .num{background:var(--green);color:#08190e}
+.step .txt{flex:1;white-space:pre-line}
+.step .flag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:rgba(74,222,128,.18);color:var(--green);white-space:nowrap}
+.step.bad .flag{background:rgba(251,113,133,.18);color:var(--red)}
+
+/* actions */
+.actionbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.actionbar .spacer{flex:1;min-width:120px;font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:800;font-size:13px;background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.primary{background:var(--accent);color:#172033;border-color:var(--accent)}
+.btn.danger{background:var(--red);color:#2b0713;border-color:var(--red)}
+.btn.ghost{background:transparent}
+.btn.violet{background:var(--violet);color:#171033;border-color:var(--violet)}
+.btn.small{padding:8px 12px;font-size:12px}
+.catch-form{margin-top:14px;background:#101a34;border:1px dashed var(--violet);border-radius:14px;padding:14px}
+.catch-form h4{margin:0 0 10px;font-size:14px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:640px){.cats{grid-template-columns:1fr}}
+.cat{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px;text-align:left}
+.cat.on{border-color:var(--accent);background:rgba(255,209,102,.12)}
+.cat b{display:block;font-size:13px}.cat small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.fixrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.fixrow input{flex:1;min-width:180px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#0e1730;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}
+.chip:hover{border-color:var(--blue);color:var(--txt)}
+.result{margin-top:14px;border-radius:14px;padding:14px 16px;border:1px solid var(--green);background:rgba(74,222,128,.10)}
+.result.warn{border-color:var(--accent);background:rgba(255,209,102,.10)}
+.result h3{margin:0 0 4px;font-size:16px}
+.gameover{margin-bottom:14px;border-radius:14px;padding:16px;border:1px solid var(--red);background:rgba(251,113,133,.12)}
+.gameover h3{margin:0 0 6px}
+
+/* assistant */
+.backdrop{position:fixed;inset:0;background:rgba(3,7,18,.72);z-index:90;backdrop-filter:blur(2px)}
+.assistant{position:fixed;top:0;left:0;right:0;z-index:100;transform:translateY(-103%);transition:transform .38s cubic-bezier(.2,.9,.2,1);background:linear-gradient(135deg,#2b1e53,#152a4a);border-bottom:2px solid var(--violet);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.assistant.show{transform:translateY(0)}
+.assistant-inner{max-width:940px;margin:0 auto;padding:14px 16px 18px}
+.assistant-head{display:flex;align-items:center;gap:12px}
+.bot{width:42px;height:42px;border-radius:12px;background:var(--violet);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.assistant-head strong{display:block;font-size:16px}
+.assistant-head small{display:block;color:var(--violet);font-size:12px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:30px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);display:block}
+.dots i.on{background:var(--accent)}
+.assistant-body{margin-top:12px;background:rgba(6,12,28,.55);border:1px solid rgba(196,181,253,.3);border-radius:13px;padding:14px}
+.assistant-body h3{margin:0 0 8px;font-size:16px}
+.assistant-body p{margin:6px 0;color:#dbe5ff}
+.assistant-body ol{margin:8px 0 0;padding-left:22px}
+.assistant-body li{margin:5px 0}
+.assistant-footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.assistant-footer .spacer{flex:1}
+.feedback{font-weight:700;font-size:13px}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.qbig{font-size:18px;font-weight:800;margin:6px 0 12px}
+.exrow{display:flex;gap:8px;flex-wrap:wrap}
+.exrow input{max-width:280px}
+
+/* teacher */
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.panel h2,.card h2{margin:0 0 4px;font-size:18px}
+.panel .sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+.filebox{border:1px dashed var(--blue);border-radius:12px;padding:10px;background:#0e1730;margin-top:8px}
+.filebox input{padding:8px}
+.preview{margin-top:14px;border:1px solid var(--line);border-radius:13px;padding:13px;background:#101a34}
+.preview .pstep{border-left:3px solid var(--line);padding:5px 10px;margin:6px 0;font-size:13px}
+.preview .pstep.err{border-color:var(--red);color:#ffd9df}
+.journal{margin-top:16px}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#101a34;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+tr:last-child td{border-bottom:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#eef3ff;color:#111a31;border-radius:12px;padding:11px 16px;font-weight:700;font-size:13px;z-index:200;transition:.22s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+footer{max-width:1180px;margin:22px auto 0;padding:0 16px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">Қ</div>
+      <div><h1>ҚатеТап</h1><p data-i18n="brandSub"></p></div>
+    </div>
+    <div class="header-controls">
+      <button type="button" id="profileChip" class="profile-chip"></button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="kz">ҚАЗ</button>
+        <button type="button" data-lang="ru">РУС</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="stat-label" data-i18n="scoreLabel"></span><strong id="scoreValue">0</strong></div>
+        <div class="stat"><span class="stat-label" data-i18n="comboLabel"></span><strong id="comboValue">x1</strong></div>
+        <div class="stat"><span class="stat-label" data-i18n="livesLabel"></span><strong class="hearts" id="livesValue">♥♥♥</strong></div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Mode">
+        <button type="button" id="onlineBtn"></button>
+        <button type="button" id="offlineBtn"></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" id="tabPlayBtn" role="tab"></button>
+  <button type="button" id="tabTeacherBtn" role="tab"></button>
+  <button type="button" id="tabSocialBtn" role="tab"></button>
+  <button type="button" id="tabProfileBtn" role="tab"></button>
+</nav>
+
+<main class="wrap">
+  <!-- PLAYER MODE -->
+  <section id="tabPlay" class="tab-panel" role="tabpanel">
+    <div class="grid">
+      <aside class="panel">
+        <label for="levelSelect" data-i18n="levelLabel"></label>
+        <select id="levelSelect"></select>
+        <label for="studentName" data-i18n="studentLabel"></label>
+        <input id="studentName" autocomplete="name" data-i18n-ph="studentPlaceholder">
+        <div class="badge"><span class="dot" id="aiDot"></span><span id="aiStatus"></span></div>
+        <p class="mini" id="modeHint"></p>
+        <p class="mini" data-i18n="playHint"></p>
+      </aside>
+
+      <div class="board">
+        <article class="card statement">
+          <div class="eyebrow" data-i18n="statementTitle"></div>
+          <h2 id="levelTitle" class="card-title"></h2>
+          <div class="mini" id="levelSubject"></div>
+          <div class="body" id="statementText"></div>
+        </article>
+
+        <div id="gameOver" class="gameover hidden">
+          <h3 data-i18n="gameOver"></h3>
+          <p class="mini" data-i18n="gameOverHint"></p>
+          <button type="button" class="btn danger" id="restartBtn"></button>
+        </div>
+
+        <article class="card">
+          <div class="eyebrow" data-i18n="solutionTitle"></div>
+          <div class="steps" id="stepsList"></div>
+          <div class="actionbar">
+            <span class="spacer" id="selectedHint"></span>
+            <button type="button" class="btn primary" id="catchBtn"></button>
+            <button type="button" class="btn" id="confidentBtn"></button>
+            <button type="button" class="btn violet" id="finishBtn"></button>
+          </div>
+
+          <div class="catch-form hidden" id="catchForm">
+            <h4 data-i18n="catchTitle"></h4>
+            <div class="cats" id="catList"></div>
+            <label class="mini" for="fixInput" data-i18n="fixTitle"></label>
+            <div class="fixrow">
+              <input id="fixInput" data-i18n-ph="fixPlaceholder" autocomplete="off">
+              <button type="button" class="btn primary" id="confirmBtn"></button>
+              <button type="button" class="btn ghost" id="cancelBtn"></button>
+            </div>
+            <div class="chips" id="fixChips"></div>
+          </div>
+
+          <div class="result hidden" id="resultBanner"></div>
+          <div class="result hidden" id="nextLevelOffer"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEACHER MODE -->
+  <section id="tabTeacher" class="tab-panel hidden" role="tabpanel">
+    <div class="two">
+      <div class="panel">
+        <h2 data-i18n="teacherTitle"></h2>
+        <p class="sub" data-i18n="teacherSub"></p>
+        <label for="teacherText" data-i18n="pasteLabel"></label>
+        <textarea id="teacherText" data-i18n-ph="pastePlaceholder"></textarea>
+        <label for="teacherFile" data-i18n="photoLabel"></label>
+        <div class="filebox"><input type="file" id="teacherFile" accept="image/*"></div>
+        <label for="focusSelect" data-i18n="focusLabel"></label>
+        <select id="focusSelect">
+          <option value="signs"></option>
+          <option value="logic"></option>
+          <option value="mixed"></option>
+        </select>
+        <label for="difficultySelect" data-i18n="difficultyLabel"></label>
+        <select id="difficultySelect"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div class="tools">
+          <button type="button" class="btn primary" id="generateBtn"></button>
+          <button type="button" class="btn violet" id="publishBtn" disabled></button>
+          <button type="button" class="btn" id="downloadBtn" disabled></button>
+        </div>
+        <p class="mini" id="teacherStatus"></p>
+        <div class="preview hidden" id="preview"></div>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="howTitle"></h2>
+        <p class="sub" data-i18n="howSub"></p>
+        <ol class="mini" style="padding-left:20px">
+          <li data-i18n="how1"></li>
+          <li data-i18n="how2"></li>
+          <li data-i18n="how3"></li>
+        </ol>
+        <div class="badge"><span class="dot" id="pubDot"></span><span id="pubCount"></span></div>
+        <p class="mini" data-i18n="offlineNote"></p>
+      </div>
+    </div>
+
+    <div class="panel journal">
+      <h2 data-i18n="tableTitle"></h2>
+      <p class="sub" data-i18n="tableSub"></p>
+      <div class="tblwrap">
+        <table>
+          <thead><tr>
+            <th id="thName"></th><th id="thSchool"></th><th id="thGrade"></th><th id="thTeacher"></th>
+            <th id="thLevel"></th><th id="thExplicit"></th>
+            <th id="thSign"></th><th id="thLogic"></th><th id="thMissed"></th><th id="thAssistant"></th>
+          </tr></thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </div>
+      <div class="tools">
+        <button type="button" class="btn primary" id="exportBtn"></button>
+        <button type="button" class="btn ghost" id="clearBtn"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXCHANGE / HISTORY -->
+  <section id="tabSocial" class="tab-panel hidden" role="tabpanel">
+    <div id="socialRoot"></div>
+  </section>
+
+  <!-- PROFILE / REGISTRATION -->
+  <section id="tabProfile" class="tab-panel hidden" role="tabpanel">
+    <div class="panel" id="profileCard">
+      <div class="profile-head">
+        <div>
+          <h2 data-i18n="profileTitle"></h2>
+          <p class="sub" data-i18n="profileSub"></p>
+        </div>
+        <div class="spacer"></div>
+        <button type="button" class="btn small" id="collapseProfileBtn"></button>
+        <button type="button" class="btn small ghost" id="hideProfileBtn"></button>
+      </div>
+      <div class="profile-mini mini" id="profileMini"></div>
+      <div class="profile-body" id="profileBody"></div>
+    </div>
+  </section>
+</main>
+
+<footer data-i18n="footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- non-closable AI remediation panel -->
+<div id="assistantBackdrop" class="backdrop hidden"></div>
+<section id="assistantPanel" class="assistant" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="assistant-inner">
+    <div class="assistant-head">
+      <span class="bot">🤖</span>
+      <div><strong id="assistantTitle"></strong><small id="assistantStage"></small></div>
+      <div class="dots" id="stageDots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="assistant-body" id="assistantBody"></div>
+    <div class="assistant-footer" id="assistantFooter"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------------------- translations ---------------------------- */
+var I18N = {
+  brandSub:{ru:"Қатені тап / Поймай ошибку",kz:"Қатені тап / Поймай ошибку"},
+  scoreLabel:{ru:"Баллы",kz:"Ұпай"},
+  comboLabel:{ru:"Комбо",kz:"Комбо"},
+  livesLabel:{ru:"Жизни",kz:"Өмір"},
+  onlineBtn:{ru:"Онлайн (ИИ)",kz:"Онлайн (ИИ)"},
+  offlineBtn:{ru:"Офлайн (Аул)",kz:"Офлайн (Ауыл)"},
+  tabPlay:{ru:"🎮 Игра: ҚатеТап",kz:"🎮 Ойын: ҚатеТап"},
+  tabTeacher:{ru:"👩‍🏫 Учителю",kz:"👩‍🏫 Мұғалімге"},
+  levelLabel:{ru:"Уровень / контролная",kz:"Деңгей / бақылау жұмысы"},
+  studentLabel:{ru:"Имя ученика",kz:"Оқушының есімі"},
+  studentPlaceholder:{ru:"Введи имя",kz:"Есіміңді жаз"},
+  studentDefault:{ru:"Ученик",kz:"Оқушы"},
+  playHint:{ru:"Кликни шаг → выбери категорию → впиши исправление. Нажатие на верный шаг стоит одной жизни.",kz:"Қадамды бас → санатты таңда → түзетуді жаз. Дұрыс қадамды басу бір өмірді алады."},
+  statementTitle:{ru:"Жизненная задача (PISA, 7–9 кл.)",kz:"Өмірлік есеп (PISA, 7–9 сынып)"},
+  solutionTitle:{ru:"Решение одноклассника — найди ошибки",kz:"Сыныптасының шешімі — қателерді тап"},
+  levelLabelShort:{ru:"Уровень",kz:"Деңгей"},
+  selectStep:{ru:"Выбери подозрительный шаг",kz:"Күдікті қадамды таңда"},
+  stepSelected:{ru:"Шаг выбран. Лови ошибку или отметь как верный.",kz:"Қадам таңдалды. Қатені ұста немесе дұрыс деп белгіле."},
+  catchBtn:{ru:"ПОЙМАТЬ ОШИБКУ!",kz:"ҚАТЕНІ ҰСТАУ!"},
+  confidentBtn:{ru:"Шаг верный",kz:"Қадам дұрыс"},
+  finishBtn:{ru:"Завершить проверку",kz:"Тексеруді аяқтау"},
+  catchTitle:{ru:"Что за ошибка и как её исправить?",kz:"Қандай қате және оны қалай түзету керек?"},
+  categoryTitle:{ru:"Категория ошибки",kz:"Қате санаты"},
+  catExplicit:{ru:"Явная описка / счёт",kz:"Анық қате / есеп"},
+  catSign:{ru:"Потеря знака",kz:"Таңбаның жоғалуы"},
+  catLogic:{ru:"Ошибка логики / PISA",kz:"Логика қатесі / PISA"},
+  catExplicitHint:{ru:"цифра, перенос, арифметика · +10",kz:"сан, көшіру, арифметика · +10"},
+  catSignHint:{ru:"скобки, модуль, степень · +20",kz:"жақша, модуль, дәреже · +20"},
+  catLogicHint:{ru:"сноска *, текст, таблица · +35",kz:"* ескерту, мәтін, кесте · +35"},
+  fixTitle:{ru:"Правильное исправление шага (выбери или введи)",kz:"Қадамның дұрыс түзетілуі (таңда немесе жаз)"},
+  fixPlaceholder:{ru:"Например: −2x + 6",kz:"Мысалы: −2x + 6"},
+  candidates:{ru:"Подсказки-кандидаты",kz:"Ұсынылатын нұсқалар"},
+  confirmBtn:{ru:"Подтвердить",kz:"Растау"},
+  cancelBtn:{ru:"Отмена",kz:"Болдырмау"},
+  caughtOk:{ru:"Поймал! Шаг исправлен.",kz:"Ұстадың! Қадам түзетілді."},
+  caughtBad:{ru:"Не совпало: категория или исправление неверны.",kz:"Сәйкес келмеді: санат не түзету дұрыс емес."},
+  noErrorHere:{ru:"Здесь ошибки нет — одна жизнь потеряна. Не тыкай наугад!",kz:"Мұнда қате жоқ — бір өмір кетті. Көзсіз баспа!"},
+  markedRight:{ru:"Верный шаг отмечен.",kz:"Дұрыс қадам белгіленді."},
+  noSelection:{ru:"Сначала выбери шаг",kz:"Алдымен қадамды таңда"},
+  chooseCategory:{ru:"Выбери категорию ошибки",kz:"Қате санатын таңда"},
+  writeFix:{ru:"Выбери или впиши исправление",kz:"Түзетуді таңда немесе жаз"},
+  allCaught:{ru:"Отлично! Все ошибки пойманы",kz:"Жарайсың! Барлық қателер ұсталды"},
+  allCaughtHint:{ru:"Пропущенных ошибок нет — ИИ-ассистент не понадобился. +20 бонусных баллов.",kz:"Жіберілген қате жоқ — ИИ-көмекші қажет емес. +20 қосымша ұпай."},
+  missedFound:{ru:"Есть пропуски — ИИ-ассистент откроется сам",kz:"Жіберулер бар — ИИ-көмекші өзі ашылады"},
+  missedFoundHint:{ru:"Пройди 3 этапа по каждой пропущенной ошибке, иначе плашка не закроется.",kz:"Әр жіберілген қате бойынша 3 кезеңнен өт, әйтпесе плашка жабылмайды."},
+  gameOver:{ru:"Жизни закончились",kz:"Өмірлер аяқталды"},
+  gameOverHint:{ru:"Слишком много наугадных кликов. Начни уровень заново.",kz:"Көп рет көзсіз бастың. Деңгейді қайта баста."},
+  restartBtn:{ru:"Начать заново",kz:"Қайта бастау"},
+  finishBlocked:{ru:"Сначала заверши работу с ИИ-ассистентом",kz:"Алдымен ИИ-көмекшімен жұмысты аяқта"},
+  aiReady:{ru:"ИИ доступен (gemini-2.5-flash)",kz:"ИИ қолжетімді (gemini-2.5-flash)"},
+  aiNoKey:{ru:"ИИ не настроен — вшитые уровни работают",kz:"ИИ реттелмеген — енгізілген деңгейлер жұмыс істейді"},
+  aiNoServer:{ru:"Нет связи с сервером — откройте по IP ПК",kz:"Сервермен байланыс жоқ — ПК IP арқылы ашыңыз"},
+  aiOffline:{ru:"Офлайн: только кэш",kz:"Офлайн: тек кэш"},
+  offlineModeHint:{ru:"Офлайн-режим: серверге запросов нет. Все задания и разборы берутся из localStorage и Service Worker.",kz:"Офлайн-режим: серверге сұрау жоқ. Барлық тапсырмалар мен талдаулар localStorage мен Service Worker-ден алынады."},
+  onlineModeHint:{ru:"Онлайн: генератор учителя использует Gemini, остальное работает локально.",kz:"Онлайн: мұғалім генераторы Gemini пайдаланады, қалғаны жергілікті жұмыс істейді."},
+  aiChecking:{ru:"Проверяю доступность ИИ…",kz:"ИИ қолжетімділігін тексеріп жатырмын…"},
+  assistantTitle:{ru:"ИИ-ассистент «ҚатеТап»",kz:"ИИ-көмекші «ҚатеТап»"},
+  stageLabel:{ru:"Этап",kz:"Кезең"},
+  stage1Title:{ru:"1. Разбор ошибки",kz:"1. Қателікті талдау"},
+  stage2Title:{ru:"2. Правильное решение",kz:"2. Дұрыс шешім"},
+  stage3Title:{ru:"3. Закрепление: 3 простых примера",kz:"3. Бекіту: 3 қарапайым мысал"},
+  stage1Btn:{ru:"Понятно, дальше",kz:"Түсінікті, әрі қарай"},
+  stage2Btn:{ru:"Закрепить на 3 простых примерах",kz:"3 қарапайым мысалмен бекіту"},
+  checkBtn:{ru:"Проверить",kz:"Тексеру"},
+  nextBtn:{ru:"Следующий пример",kz:"Келесі мысал"},
+  finishExamplesBtn:{ru:"Завершить и закрыть",kz:"Аяқтап, жабу"},
+  exampleCount:{ru:"Пример",kz:"Мысал"},
+  answerOk:{ru:"Верно!",kz:"Дұрыс!"},
+  answerNo:{ru:"Пока нет. Подсказка:",kz:"Әзірге жоқ. Кеңес:"},
+  mastered:{ru:"Тема отработана и сохранена",kz:"Тақырып меңгерілді және сақталды"},
+  teacherTitle:{ru:"Загрузить работу для класса",kz:"Сыныпқа жұмыс жүктеу"},
+  teacherSub:{ru:"Создай уровень из своего текста или фото тетради — и раздай его офлайн.",kz:"Өз мәтініңнен немесе дәптер фотосынан деңгей жасап, офлайн тарат."},
+  pasteLabel:{ru:"А) Вставь условие, задачу или параграф",kz:"А) Шартты, есепті не тарауды жапсыр"},
+  pastePlaceholder:{ru:"Например: тариф 1200 т/мес, скидка 20% только при оплате за 6 месяцев* …",kz:"Мысалы: тариф 1200 тг/ай, 20% жеңілдік тек 6 ай алдын ала төлегенде* …"},
+  photoLabel:{ru:"Б) Или загрузи фото тетради / учебника / доски",kz:"Б) Немесе дәптер / оқулық / тақта фотосын жүкте"},
+  focusLabel:{ru:"Акцент ловушек",kz:"Тұзақтар акценті"},
+  focusSigns:{ru:"Потеря знаков (скобки, модуль, степень)",kz:"Таңба жоғалуы (жақша, модуль, дәреже)"},
+  focusLogic:{ru:"Ловушки смысла и текста (PISA)",kz:"Мағына мен мәтін тұзақтары (PISA)"},
+  focusMixed:{ru:"Смешанный режим",kz:"Аралас режим"},
+  generateBtn:{ru:"Создать уровень через ИИ",kz:"ИИ арқылы деңгей жасау"},
+  publishBtn:{ru:"Опубликовать в класс (Сохранить офлайн)",kz:"Сыныпқа жариялау (Офлайн сақтау)"},
+  downloadBtn:{ru:"Скачать JSON-пакет",kz:"JSON-пакетті жүктеп алу"},
+  generating:{ru:"Генерирую уровень и пакет помощи…",kz:"Деңгей мен көмек пакетін жасап жатырмын…"},
+  aiError:{ru:"ИИ не ответил. Проверь интернет и GEMINI_API_KEY в .env.",kz:"ИИ жауап бермеді. Интернет пен .env ішіндегі GEMINI_API_KEY тексер."},
+  aiErrorOffline:{ru:"Офлайн-режим: генератор отключён. Включи онлайн или используй вшитые уровни.",kz:"Офлайн-режим: генератор өшірілген. Онлайн қос немесе енгізілген деңгейлерді пайдалан."},
+  levelSaved:{ru:"Уровень опубликован и сохранён офлайн",kz:"Деңгей жарияланды және офлайн сақталды"},
+  jsonSize:{ru:"Размер JSON-пакета",kz:"JSON-пакет көлемі"},
+  previewTitle:{ru:"Предпросмотр уровня",kz:"Деңгейдің алдын ала көрінісі"},
+  howTitle:{ru:"Как это работает",kz:"Қалай жұмыс істейді"},
+  howSub:{ru:"Принцип: человек учится, проверяя чужие ошибки.",kz:"Қағида: адам басқалардың қатесін тексеріп үйренеді."},
+  how1:{ru:"Ученик ищет 2–3 ошибки в 5–6 шагах «решения одноклассника».",kz:"Оқушы «сыныптасының шешімінің» 5–6 қадамынан 2–3 қатені іздейді."},
+  how2:{ru:"За верную ловлю — очки по категории и рост комбо; за тык в верный шаг — минус жизнь.",kz:"Дұрыс ұстау үшін — санат бойынша ұпай және комбо; дұрыс қадамды басқаны үшін — бір өмір кетеді."},
+  how3:{ru:"Пропущенная ошибка запускает обязательные 3 этапа ИИ-ассистента.",kz:"Жіберілген қате ИИ-көмекшінің міндетті 3 кезеңін іске қосады."},
+  offlineNote:{ru:"Опубликованные уровни лежат в localStorage и доступны без интернета; JSON можно передать ученикам через флешку или мессенджер.",kz:"Жарияланған деңгейлер localStorage-де сақталып, интернетсіз қолжетімді; JSON-ды флешка не мессенджер арқылы беруге болады."},
+  publishedCount:{ru:"Опубликовано уровней",kz:"Жарияланған деңгейлер"},
+  tableTitle:{ru:"Журнал контролёра",kz:"Бақылаушы журналы"},
+  tableSub:{ru:"Результаты прохождения и отработка пропущенных ошибок в плашке ИИ-ассистента.",kz:"Өту нәтижелері және ИИ-көмекші плашкасындағы жіберілген қателерді өңдеу."},
+  thName:{ru:"Имя ученика",kz:"Оқушының есімі"},
+  thSchool:{ru:"Школа",kz:"Мектеп"},
+  thGrade:{ru:"Класс",kz:"Сынып"},
+  thTeacher:{ru:"ФИО учителя",kz:"Мұғалімнің ФИО-сы"},
+  thLevel:{ru:"Название уровня",kz:"Деңгей атауы"},
+  thExplicit:{ru:"Поймано описок",kz:"Ұсталған анық қателер"},
+  thSign:{ru:"Поймано знаков",kz:"Ұсталған таңба қателері"},
+  thLogic:{ru:"Поймано логики",kz:"Ұсталған логика қателері"},
+  thMissed:{ru:"Пропущено",kz:"Жіберілген"},
+  thAssistant:{ru:"ИИ: 3 примера",kz:"ИИ: 3 мысал"},
+  exportBtn:{ru:"Выгрузить отчёт учителю (CSV)",kz:"Мұғалімге есеп жүктеу (CSV)"},
+  clearBtn:{ru:"Очистить журнал",kz:"Журналды тазалау"},
+  emptyJournal:{ru:"Пока нет результатов — сыграй уровень.",kz:"Әзірге нәтиже жоқ — деңгейді ойна."},
+  yes:{ru:"Да",kz:"Иә"},
+  no:{ru:"Нет",kz:"Жоқ"},
+  footer:{ru:"ҚатеТап · офлайн-first · данные хранятся только в этом браузере",kz:"ҚатеТап · офлайн-first · деректер тек осы браузерде сақталады"},
+  builtinBadge:{ru:"вшитый",kz:"енгізілген"},
+  customBadge:{ru:"учителя",kz:"мұғалімдікі"},
+  clearConfirm:{ru:"Очистить все результаты журнала?",kz:"Журналдың барлық нәтижесін тазалау кіре ме?"},
+  tabProfile:{ru:"👤 Профиль ученика",kz:"👤 Оқушы профилі"},
+  profileTitle:{ru:"Регистрация ученика",kz:"Оқушыны тіркеу"},
+  profileSub:{ru:"Данные остаются только в этом браузере (offline-first). ФИО попадает в журнал и CSV-отчёт.",kz:"Деректер тек осы браузерде сақталады (offline-first). ФИО журналға және CSV есебіне жазылады."},
+  profileChipEmpty:{ru:"👤 Профиль",kz:"👤 Профиль"},
+  schoolLabel:{ru:"Школа",kz:"Мектеп"},
+  schoolPlaceholder:{ru:"Например: Школа №12, аул Қараөткел",kz:"Мысалы: №12 мектеп, Қараөткел ауылы"},
+  gradeLabel:{ru:"Класс",kz:"Сынып"},
+  gradePlaceholder:{ru:"7 «А»",kz:"7 «А»"},
+  fioLabel:{ru:"ФИО ученика",kz:"Оқушының ФИО-сы"},
+  fioPlaceholder:{ru:"Иванов Алиса Бековна",kz:"Иванов Алиса Бековна"},
+  teacherLabel:{ru:"ФИО учителя (необязательно)",kz:"Мұғалімнің ФИО-сы (міндетті емес)"},
+  teacherPlaceholder:{ru:"Смирнова О.Н.",kz:"Смирнова О.Н."},
+  loginLabel:{ru:"Логин",kz:"Логин"},
+  loginPlaceholder:{ru:"alisa7a",kz:"alisa7a"},
+  passwordLabel:{ru:"Пароль",kz:"Пароль"},
+  passwordPlaceholder:{ru:"Не менее 4 символов",kz:"Кем дегенде 4 таңба"},
+  consentTitle:{ru:"Согласие на сбор персональных данных",kz:"Жеке деректерді жинауға келісім"},
+  consentText:{ru:"Я даю согласие на локальное сохранение в этом браузере указанных мной ФИО, школы, класса, ФИО учителя, логина и хеша пароля. Данные не отправляются на сервер и используются только для идентификации ученика в журнале ҚатеТап.",kz:"Мен осы браузерде көрсеткен ФИО-мды, мектебімді, сыныбымды, мұғалімнің ФИО-сын, логин мен пароль хешін жергілікті сақтауға келісім беремін. Деректер серверге жіберілмейді және тек ҚатеТап журналында оқушыны сәйкестендіру үшін пайдаланылады."},
+  consentLabel:{ru:"Ознакомлен(а) и согласен(на)",kz:"Танысып, келісемін"},
+  saveProfileBtn:{ru:"Зарегистрироваться и войти",kz:"Тіркеліп, кіру"},
+  updateProfileBtn:{ru:"Сохранить изменения",kz:"Өзгерістерді сақтау"},
+  loginBtn:{ru:"Войти",kz:"Кіру"},
+  logoutBtn:{ru:"Выйти",kz:"Шығу"},
+  editProfileBtn:{ru:"Изменить данные",kz:"Деректерді өзгерту"},
+  collapseBtn:{ru:"Свернуть",kz:"Жабу"},
+  expandBtn:{ru:"Развернуть",kz:"Ашу"},
+  hideTabBtn:{ru:"Убрать вкладку",kz:"Вкладканы жасыру"},
+  showTabBtn:{ru:"Вернуть вкладку",kz:"Вкладканы қайтару"},
+  profileSaved:{ru:"Профиль сохранён",kz:"Профиль сақталды"},
+  loginRequired:{ru:"Введите логин",kz:"Логин енгізіңіз"},
+  passwordRequired:{ru:"Введите пароль",kz:"Пароль енгізіңіз"},
+  consentRequired:{ru:"Нужно согласие",kz:"Келісім керек"},
+  fioRequired:{ru:"Укажите ФИО ученика",kz:"Оқушының ФИО-сын көрсетіңіз"},
+  shortPassword:{ru:"Пароль слишком короткий",kz:"Пароль тым қысқа"},
+  wrongPassword:{ru:"Неверный вход",kz:"Кіру қате"},
+  signedInAs:{ru:"Вы вошли как",kz:"Сіз кірдіңіз"},
+  profileNote:{ru:"Пароль — только SHA-256 хеш.",kz:"Пароль — тек SHA-256 хеші."},
+  loginNote:{ru:"Профиль уже есть — войди.",kz:"Профиль бар — кіріңіз."},
+  profileEmpty:{ru:"Заполни форму — она свернётся.",kz:"Толтыр — сақтағаннан кейін жабылады."},
+  
+  registeredAt:{ru:"Дата регистрации",kz:"Тіркелген күні"},
+  consentDate:{ru:"Согласие от",kz:"Келісім күні"},
+  profileHiddenHint:{ru:"Верни вкладку кнопкой профиля.",kz:"Профиль түймесімен қайтар."},
+  roleLabel:{ru:"Роль",kz:"Рөл"},roleStudent:{ru:"Ученик",kz:"Оқушы"},roleTeacher:{ru:"Учитель",kz:"Мұғалім"},
+  teacherFioRequired:{ru:"Укажите ФИО учителя",kz:"ФИО мұғалімін көрсетіңіз"},
+  teacherCodeLabel:{ru:"Код учителя",kz:"Мұғалім коды"},
+  teacherCodePlaceholder:{ru:"Код от первого учителя",kz:"Кодты бірінші мұғалім береді"},
+  teacherCodeRequired:{ru:"Нужен код",kz:"Код керек"},wrongTeacherCode:{ru:"Неверный код",kz:"Код қате"},
+  firstTeacherHint:{ru:"Код задаёт первый учитель.",kz:"Кодты бірінші мұғалім жазады."},
+  noTeacherAccess:{ru:"Только учитель",kz:"Тек мұғалімге"},
+  difficultyLabel:{ru:"Сложность",kz:"Күрделілік"},
+  nextOfferTitle:{ru:"Следующий уровень",kz:"Келесі деңгей"},nextOfferText:{ru:"Без ошибок! Сложнее?",kz:"Қателіксіз! Күрделірек?"},
+  nextOfferBtn:{ru:"Пройти",kz:"Орындау"},allLevelsDone:{ru:"Все уровни пройдены!",kz:"Барлық деңгейлер өтілді!"}
+};
+
+/* ------------------------- built-in offline levels ------------------------ */
+var BUILTIN = [
+{
+  id:"lvl-signs", source:"builtin", focus:"signs", difficulty:5,
+  subject:{ru:"Математика · 7–9 классы · PISA",kz:"Математика · 7–9 сынып · PISA"},
+  title:{ru:"Ловушка знаков: скобки, модуль и степень",kz:"Таңба тұзағы: жақша, модуль және дәреже"},
+  statement:{ru:"8-классники делают коробки для подарков. На каждую коробку идёт (2x − 6) см ленты, где x — длина стороны коробки в сантиметрах. Когда отрезок укорачивают на 6 см, его длина становится равной 2x − 6. Одноклассник решил проверить три действия: раскрыть скобки со знаком минус перед (2x − 6), вычислить модуль |−5| и сравнить −3² и (−3)². Найди ошибки в его рассуждениях и исправь их.",
+             kz:"8-сынып оқушылары сыйлық қораптарын жасайды. Әр қорапқа (2x − 6) см лента керек, мұндағы x — қорап қабырғасының ұзындығы (см). Лентаны 6 см-ге қысқартқанда оның ұзындығы 2x − 6 болады. Бір оқушы үш әрекетті тексерді: −(2x − 6) жақшасын ашу, |−5| модулін есептеу және −3² мен (−3)² мәндерін салыстыру. Оның шешуіндегі қателерді тауып, түзетіңіз."},
+  steps:[
+    {id:"s1",text:{ru:"Запишем длину укороченной ленты: 2x − 6.",kz:"Қысқартылған лентаның ұзындығын жазамыз: 2x − 6."},error:null},
+    {id:"s2",text:{ru:"Раскроем скобки: −(2x − 6) = −2x − 6.",kz:"Жақшаны ашамыз: −(2x − 6) = −2x − 6."},
+      error:{category:"sign",
+        fix:{ru:"−(2x − 6) = −2x + 6",kz:"−(2x − 6) = −2x + 6"},
+        explain:{ru:"Минус перед скобками — это множитель −1: он меняет знак у КАЖДОГО слагаемого внутри. Одноклассник изменил знак только у 2x, а −6 оставил минусом. Проверь при x = 5: −(10 − 6) = −4, а −2·5 − 6 = −16 — явно не сходится.",
+                 kz:"Жақша алдындағы минус — −1 көбейткіші: ол ішіндегі ӘРБІР мүшенің таңбасын өзгертеді. Оқушы тек 2x таңбасын өзгертті, ал −6-ны солай қалдырды. x = 5 кезінде тексеріңіз: −(10 − 6) = −4, ал −2·5 − 6 = −16 — сәйкес келмейді."},
+        solution:[{ru:"Представь минус как −1 перед скобками.",kz:"Минусты жақша алдындағы −1 деп қарастыр."},
+                  {ru:"−1 · 2x = −2x.",kz:"−1 · 2x = −2x."},
+                  {ru:"−1 · (−6) = +6 — минус на минус даёт плюс.",kz:"−1 · (−6) = +6 — минусқа минус плюс береді."},
+                  {ru:"Собери ответ: −2x + 6 и проверь подстановкой.",kz:"Жауапты біріктір: −2x + 6 және орнына қойып тексер."}],
+        examples:[
+          {q:{ru:"−(x − 3) = ?",kz:"−(x − 3) = ?"},a:{ru:"−x + 3",kz:"−x + 3"},hint:{ru:"Минус меняет знак обоих членов.",kz:"Минус екі мүшенің де таңбасын өзгертеді."}},
+          {q:{ru:"−(4 − a) = ?",kz:"−(4 − a) = ?"},a:{ru:"−4 + a",kz:"−4 + a"},hint:{ru:"−1 · (−a) = +a.",kz:"−1 · (−a) = +a."}},
+          {q:{ru:"−(2a + 5) = ?",kz:"−(2a + 5) = ?"},a:{ru:"−2a − 5",kz:"−2a − 5"},hint:{ru:"Плюс внутри станет минусом.",kz:"Ішіндегі плюс минусқа айналады."}}
+        ]}},
+    {id:"s3",text:{ru:"Модуль числа −5 равен −5, потому что модуль сохраняет знак числа.",kz:"−5 санының модулі −5-ке тең, өйткені модуль санның таңбасын сақтайды."},
+      error:{category:"sign",
+        fix:{ru:"|−5| = 5, модуль — расстояние до нуля и не бывает отрицательным.",kz:"|−5| = 5, модуль — нөлге дейінгі қашықтық, теріс болмайды."},
+        explain:{ru:"Модуль |a| — расстояние от точки a до нуля на числовой прямой. Расстояние не может быть отрицательным. По правилу |a| = −a при a < 0, поэтому |−5| = −(−5) = 5, а не −5.",
+                 kz:"Модуль |a| — сан осіндегі a нүктесінен нөлге дейінгі қашықтық. Қашықтық теріс болмайды. a < 0 болғанда |a| = −a ережесі бойынша |−5| = −(−5) = 5, −5 емес."},
+        solution:[{ru:"Найди число на числовой прямой: −5.",kz:"Сан осінде −5 нүктесін тап."},
+                  {ru:"Посчитай расстояние до нуля: 5 единиц.",kz:"Нөлге дейінгі қашықтықты сана: 5 бірлік."},
+                  {ru:"Примени правило |a| = −a для отрицательного a.",kz:"Теріс a үшін |a| = −a ережесін қолдан."},
+                  {ru:"Запиши: |−5| = 5.",kz:"Жаз: |−5| = 5."}],
+        examples:[
+          {q:{ru:"|−7| = ?",kz:"|−7| = ?"},a:{ru:"7",kz:"7"},hint:{ru:"Расстояние до нуля.",kz:"Нөлге дейінгі қашықтық."}},
+          {q:{ru:"−|3| = ?",kz:"−|3| = ?"},a:{ru:"−3",kz:"−3"},hint:{ru:"Сначала модуль, потом минус перед ним.",kz:"Алдымен модуль, содан кейін алдындағы минус."}},
+          {q:{ru:"|−2| + |−4| = ?",kz:"|−2| + |−4| = ?"},a:{ru:"6",kz:"6"},hint:{ru:"Оба модуля положительные.",kz:"Екі модуль де оң."}}
+        ]}},
+    {id:"s4",text:{ru:"Возведём −3 в квадрат: −3² = 9, так как минус тоже возводится в степень.",kz:"−3-ті квадраттаймыз: −3² = 9, өйткені минус та дәрежеге көтеріледі."},
+      error:{category:"sign",
+        fix:{ru:"−3² = −(3²) = −9, а (−3)² = 9 — скобки меняют порядок действий.",kz:"−3² = −(3²) = −9, ал (−3)² = 9 — жақша әрекеттер ретін өзгертеді."},
+        explain:{ru:"Степень относится только к числу, перед которым стоит знак, если нет скобок. Значит −3² = −(3·3) = −9. В скобках основание равно −3, и (−3)² = (−3)·(−3) = 9. Одноклассник перепутал эти две записи.",
+                 kz:"Дәреже таңбасы алдындағы санға ғана қатысты, егер жақша болмаса. Сондықтан −3² = −(3·3) = −9. Жақшада негіз −3, ал (−3)² = (−3)·(−3) = 9. Оқушы осы екі жазылуды шатастырды."},
+        solution:[{ru:"Посмотри, есть ли скобки у основания.",kz:"Негіздің жақшада екенін тексер."},
+                  {ru:"Без скобок: сначала 3² = 9, потом припиши минус: −9.",kz:"Жақшасыз: алдымен 3² = 9, содан кейін минусты қой: −9."},
+                  {ru:"Со скобками: (−3)·(−3) = 9.",kz:"Жақшамен: (−3)·(−3) = 9."},
+                  {ru:"Сравни и запиши: −3² = −9, (−3)² = 9.",kz:"Салыстырып жаз: −3² = −9, (−3)² = 9."}],
+        examples:[
+          {q:{ru:"−2⁴ = ?",kz:"−2⁴ = ?"},a:{ru:"−16",kz:"−16"},hint:{ru:"Сначала 2⁴, потом минус.",kz:"Алдымен 2⁴, содан кейін минус."}},
+          {q:{ru:"(−2)⁴ = ?",kz:"(−2)⁴ = ?"},a:{ru:"16",kz:"16"},hint:{ru:"Чётная степень отрицательного числа положительна.",kz:"Теріс санның жұп дәрежесі оң."}},
+          {q:{ru:"−5² + 1 = ?",kz:"−5² + 1 = ?"},a:{ru:"−24",kz:"−24"},hint:{ru:"−25 + 1.",kz:"−25 + 1."}}
+        ]}},
+    {id:"s5",text:{ru:"Проверим скобочный случай: (−3)² = (−3)·(−3) = 9.",kz:"Жақшалы жағдайды тексерейік: (−3)² = (−3)·(−3) = 9."},error:null},
+    {id:"s6",text:{ru:"Итог после исправлений: −(2x − 6) = −2x + 6, |−5| = 5, −3² = −9, (−3)² = 9.",kz:"Түзетуден кейінгі қорытынды: −(2x − 6) = −2x + 6, |−5| = 5, −3² = −9, (−3)² = 9."},error:null}
+  ]
+},
+{
+  id:"lvl-pisa-tariff", source:"builtin", focus:"mixed", difficulty:6,
+  subject:{ru:"Читательская грамотность + математика · PISA",kz:"Оқу сауаттылығы + математика · PISA"},
+  title:{ru:"Мелкий шрифт и потерянный минус",kz:"Ұсақ қарпі жоғалған минус"},
+  statement:{ru:"Тариф интернета: 1200 тенге в месяц. Скидка 20% действует только при оплате за 6 месяцев вперёд*. *Мелким шрифтом: «Скидка не применяется к абонентской плате в первый месяц». В тариф входят 5 ГБ*. *Каждый ГБ сверх 5 стоит 200 тенге. Ученик посчитал стоимость шести месяцев и 7 ГБ трафика. Найди ошибки в его расчёте.",
+             kz:"Интернет тарифі: айына 1200 теңге. 20% жеңілдік тек 6 ай алдын ала төлегенде қолданылады*. *Ұсақ қарпімен: «Жеңілдік бірінші айдың абоненттік төлеміне қолданылмайды». Тарифке 5 ГБ кіреді*. *5 ГБ-дан асқан әр ГБ 200 теңге тұрады. Оқушы алты айға және 7 ГБ трафикке шығын есептеді. Оның есебіндегі қателерді тап."},
+  steps:[
+    {id:"s1",text:{ru:"За 6 месяцев без скидки: 1200 · 6 = 7200 тенге.",kz:"6 айлық тариф жеңілдіксіз: 1200 · 6 = 7200 теңге."},error:null},
+    {id:"s2",text:{ru:"Скидка 20%: 7200 − 20 = 7180 тенге.",kz:"20% жеңілдік: 7200 − 20 = 7180 теңге."},
+      error:{category:"explicit",
+        fix:{ru:"20% от 7200 = 1440, значит 7200 − 1440 = 5760 тенге.",kz:"7200-дың 20%-ы = 1440, сондықтан 7200 − 1440 = 5760 теңге."},
+        explain:{ru:"Процент — это сотая часть числа. 20% от 7200 = 7200 · 20/100 = 1440. Ученик вычел голое число 20 вместо двадцати процентов от суммы: получилась описка в счёте на 1420 тенге.",
+                 kz:"Пайыз — санның жүздік бөлігі. 7200-дың 20%-ы = 7200 · 20/100 = 1440. Оқушы соманың жиырма пайызын емес, 20 деген санды алып тастады: 1420 теңгелік есеп қатесі шықты."},
+        solution:[{ru:"Переведи 20% в дробь: 20/100 = 0,2.",kz:"20%-ды бөлшекке айналдыр: 20/100 = 0,2."},
+                  {ru:"Умножь: 7200 · 0,2 = 1440.",kz:"Көбейт: 7200 · 0,2 = 1440."},
+                  {ru:"Вычти скидку из полной суммы: 7200 − 1440 = 5760.",kz:"Жеңілдікті толық сомадан алып таста: 7200 − 1440 = 5760."}],
+        examples:[
+          {q:{ru:"10% от 500 = ?",kz:"500-дің 10%-ы = ?"},a:{ru:"50",kz:"50"},hint:{ru:"500 · 0,1.",kz:"500 · 0,1."}},
+          {q:{ru:"20% от 300 = ?",kz:"300-дің 20%-ы = ?"},a:{ru:"60",kz:"60"},hint:{ru:"Умножь на 0,2.",kz:"0,2-ге көбейт."}},
+          {q:{ru:"800 со скидкой 25% — сколько заплатить?",kz:"800-ден 25% жеңілдікпен төлеу керек?"},a:{ru:"600",kz:"600"},hint:{ru:"Скидка 200.",kz:"Жеңілдік 200."}}
+        ]}},
+    {id:"s3",text:{ru:"Учтём сноску *: первый месяц без скидки. Добавим разницу 1200 − 960 = 240, получим 5760 + 240 = 6000 тенге.",kz:"* Ескертуді ескереміз: бірінші айда жеңілдік жоқ. 1200 − 960 = 240 айырмасын қосамыз: 5760 + 240 = 6000 теңге."},error:null},
+    {id:"s4",text:{ru:"Доплата за 2 ГБ сверх 5: 2 · 200 = 400. Вычтем уже применённую скидку 240: 400 − 240 = 160 тенге.",kz:"5 ГБ-дан тыс 2 ГБ үшін қосымша: 2 · 200 = 400. Қолданылған жеңілдікті тағы алып тастаймыз: 400 − 240 = 160 теңге."},
+      error:{category:"sign",
+        fix:{ru:"Скидка уже учтена в абонентской плате: доплата за 2 ГБ = 2 · 200 = 400 тенге, вычитать 240 нельзя.",kz:"Жеңілдік абоненттік төлемде ескерілген: 2 ГБ үшін қосымша = 2 · 200 = 400 теңге, 240-ды алуға болмайды."},
+        explain:{ru:"Знак минус здесь применён дважды к одной и той же скидке. Сначала 240 учтено в абонентской плате (шаг 3), а здесь его снова вычли из доплаты за трафик. Доплата за лишние ГБ — отдельная часть тарифа, к ней скидка не относится. Потеря знака искажает итог на 240 тенге.",
+                 kz:"Минус мұнда бір жеңілдікке екі рет қолданылды. Алдымен 240 абоненттік төлемде ескерілді (3-қадам), мұнда қайтадан трафик қосымшасынан алынды. Артық ГБ үшін төлем — тарифтің бөлек бөлігі, оған жеңілдік қатысты емес. Таңба қатесі қорытындыны 240 теңгеге бұрмалайды."},
+        solution:[{ru:"Раздели тариф на части: абонентская плата и лишние ГБ.",kz:"Тарифті бөліктерге бөл: абоненттік төлем және артық ГБ."},
+                  {ru:"Скидка 240 уже в абонентской части — больше её не вычитаем.",kz:"240 жеңілдігі абоненттік бөлікте бар — оны қайта алудың қажеті жоқ."},
+                  {ru:"Лишние ГБ: 7 − 5 = 2; 2 · 200 = 400.",kz:"Артық ГБ: 7 − 5 = 2; 2 · 200 = 400."},
+                  {ru:"Итог: 6000 + 400 = 6400 тенге.",kz:"Қорытынды: 6000 + 400 = 6400 теңге."}],
+        examples:[
+          {q:{ru:"600 − 200 = ?",kz:"600 − 200 = ?"},a:{ru:"400",kz:"400"},hint:{ru:"Вычитай, не меняя знак на плюс.",kz:"Таңбаны плюсқа өзгертпей алып таста."}},
+          {q:{ru:"900 − (100 + 200) = ?",kz:"900 − (100 + 200) = ?"},a:{ru:"600",kz:"600"},hint:{ru:"Сначала скобки: 300.",kz:"Алдымен жақша: 300."}},
+          {q:{ru:"350 − 150 − 100 = ?",kz:"350 − 150 − 100 = ?"},a:{ru:"100",kz:"100"},hint:{ru:"Действуй слева направо.",kz:"Солдан оңға қарай әрекет ет."}}
+        ]}},
+    {id:"s5",text:{ru:"По правильному счёту за 6 месяцев и 7 ГБ: 6000 + 400 = 6400 тенге.",kz:"Дұрыс есеп бойынша 6 айға және 7 ГБ үшін: 6000 + 400 = 6400 теңге."},error:null},
+    {id:"s6",text:{ru:"Сноску про 5 ГБ можно не учитывать — это просто рекламная фраза.",kz:"5 ГБ туралы ескертуді елемеуге болады — бұл жарнамалық сөз ғана."},
+      error:{category:"logic",
+        fix:{ru:"Сноска меняет цену: каждый ГБ сверх 5 стоит 200 тенге, её нельзя игнорировать.",kz:"Ескерту бағаны өзгертеді: 5 ГБ-дан асқан әр ГБ 200 теңге, оны елемеуге болмайды."},
+        explain:{ru:"Звёздочка * отсылает к мелкому шрифту — это часть условия, а не реклама. Там сказано, что каждый ГБ сверх пяти стоит 200 тенге. Ученик проигнорировал скрытое условие, поэтому его вывод о цене неверен. В PISA именно такие сноски чаще всего меняют ответ.",
+                 kz:"Жұлдызша * ұсақ қарпіге сілтейді — бұл жарнама емес, шарттың бөлігі. Онда 5 ГБ-дан асқан әр ГБ 200 теңге тұратыны айтылған. Оқушы жасырын шартты елемеді, сондықтан баға туралы қорытындысы қате. PISA-да дәл осындай ескертулер жиі жауапты өзгертеді."},
+        solution:[{ru:"Увидел * — читай сноску внизу, каким бы мелким ни был шрифт.",kz:"* көрдің бе — қарпі қанша ұсақ болса да, төмендегі ескертуді оқы."},
+                  {ru:"Выпиши скрытое правило: 5 ГБ включены, дальше по 200 т за ГБ.",kz:"Жасырын ережені жазып ал: 5 ГБ кіреді, одан кейін әр ГБ 200 тг."},
+                  {ru:"Посчитай лишние ГБ: 7 − 5 = 2 и их цену 400 т.",kz:"Артық ГБ-ны сана: 7 − 5 = 2, бағасы 400 тг."},
+                  {ru:"Сделай вывод только из полного условия.",kz:"Қорытындыны тек толық шарттан жаса."}],
+        examples:[
+          {q:{ru:"Тариф 1000 т, скидка 10% не действует в первый месяц. Сколько за первый месяц?",kz:"Тариф 1000 тг, 10% жеңілдік бірінші айда қолданылмайды. Бірінші айға қанша?"},a:{ru:"1000",kz:"1000"},hint:{ru:"В первый месяц скидки нет.",kz:"Бірінші айда жеңілдік жоқ."}},
+          {q:{ru:"В тариф входит 3 ГБ, сверху 100 т за ГБ. Сколько за 5 ГБ?",kz:"Тарифке 3 ГБ кіреді, артығы әр ГБ үшін 100 тг. 5 ГБ қанша тұрады?"},a:{ru:"500",kz:"500"},hint:{ru:"Считай только лишние ГБ и не забудь основной тариф.",kz:"Тек артық ГБ-ны санап, негізгі тарифті ұмытпа."}},
+          {q:{ru:"Скидка только при оплате за 6 месяцев. Оплата за 3 месяца — скидка есть?",kz:"Жеңілдік тек 6 ай төлегенде. 3 ай төлесе жеңілдік бар ма?"},a:{ru:"Нет",kz:"Жоқ"},hint:{ru:"Проверь условие со звёздочкой.",kz:"Жұлдызшалы шартты тексер."}}
+        ]}}
+  ]
+}
+];
+
+/* ------------------------------- state ---------------------------------- */
+var KEY = "qatetap_state_v1";
+function defaults(){return {lang:"ru",online:true,score:0,combo:0,lives:3,name:"",
+  results:[],mastered:{},customLevels:[],session:null,tab:"play",
+  profile:null,profileAuthed:false,profileCollapsed:false,profileHidden:false};}
+function loadState(){
+  try{var raw=localStorage.getItem(KEY);return Object.assign(defaults(),raw?JSON.parse(raw):{});}
+  catch(e){return defaults();}
+}
+var state=loadState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+var aiAvailable=false,aiServerOk=false;
+var previewLevel=null;
+var selectedCategory=null;
+var catchStepId=null;
+var toastTimer=null;
+var profileEditing=false;
+var profileDraft=null;
+var loginDraft=null;
+var nextSuggestion=null;
+var TEACHER_CODE_KEY="qatetap_teacher_code_v1";
+function isTeacher(){var p=state.profile;return !!(state.profileAuthed&&p&&p.role==="teacher");}
+
+function t(key){var row=I18N[key]||{};return row[state.lang]||row.ru||key;}
+function L(v){if(v==null)return"";if(typeof v==="string")return v;return v[state.lang]||v.ru||v.kz||"";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function byId(id){return document.getElementById(id);}
+function toast(msg){var el=byId("toast");el.textContent=msg;el.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("on");},2600);}
+function freshSession(levelId){return {levelId:levelId,attempts:{},activeStep:null,finished:false,
+  gameOver:false,queue:[],missed:0,resultId:null,combo:0,counts:{explicit:0,sign:0,logic:0}};}
+function allLevels(){return BUILTIN.concat(state.customLevels||[]);}
+function currentLevel(){return allLevels().filter(function(l){return l.id===(state.session&&state.session.levelId);})[0]||allLevels()[0];}
+function norm(s){
+  return String(s||"").toLowerCase().replace(/\s+/g," ").replace(/[«»]/g,"").trim();
+}
+function tokens(s){return norm(s).split(/[^a-z0-9а-яәіңғүұқөһ]+/).filter(function(x){return x.length>1;});}
+function answerOK(given,expected){
+  var a=norm(given), b=norm(expected);
+  if(!a||!b)return false;
+  if(a===b)return true;
+  if(a.replace(/\s/g,"")===b.replace(/\s/g,""))return true;
+  if(a.length>=4 && b.indexOf(a)>=0)return true;
+  /* "−2x + 6" must be accepted for "−(2x − 6) = −2x + 6". */
+  var segs=b.split("=").map(function(x){return norm(x).split(/[,;:]/)[0].trim();}).filter(Boolean);
+  for(var k=0;k<segs.length;k++){
+    if(segs[k]===a || (a.length>=2 && segs[k].indexOf(a)===0))return true;
+  }
+  var na=a.match(/-?\d+[.,]?\d*/g)||[];
+  var nb=[];(b.match(/-?\d+[.,]?\d*/g)||[]).forEach(function(n){if(nb.indexOf(n)<0)nb.push(n);});
+  for(var i=0;i<nb.length;i++){if(na.indexOf(nb[i])<0)return false;}
+  var ta=tokens(a), tb=[];
+  tokens(b).forEach(function(w){if(tb.indexOf(w)<0)tb.push(w);});
+  if(!tb.length)return false;
+  var hit=0;tb.forEach(function(w){if(ta.indexOf(w)>=0)hit++;});
+  return hit/tb.length>=0.6 && a.length>=Math.min(3,b.length*0.4);
+}
+function fixOK(given,error){
+  return answerOK(given,error.fix.ru)||answerOK(given,error.fix.kz);
+}
+
+/* ------------------------------ rendering -------------------------------- */
+function applyI18n(){
+  document.documentElement.lang=state.lang;
+  var nodes=document.querySelectorAll("[data-i18n]");
+  for(var i=0;i<nodes.length;i++)nodes[i].textContent=t(nodes[i].getAttribute("data-i18n"));
+  var ph=document.querySelectorAll("[data-i18n-ph]");
+  for(var j=0;j<ph.length;j++)ph[j].placeholder=t(ph[j].getAttribute("data-i18n-ph"));
+  byId("onlineBtn").textContent=t("onlineBtn");
+  byId("offlineBtn").textContent=t("offlineBtn");
+  byId("tabPlayBtn").textContent=t("tabPlay");
+  byId("tabTeacherBtn").textContent=t("tabTeacher");
+  byId("tabProfileBtn").textContent=t("tabProfile");
+  byId("catchBtn").textContent=t("catchBtn");
+  byId("confidentBtn").textContent=t("confidentBtn");
+  byId("finishBtn").textContent=t("finishBtn");
+  byId("restartBtn").textContent=t("restartBtn");
+  byId("confirmBtn").textContent=t("confirmBtn");
+  byId("cancelBtn").textContent=t("cancelBtn");
+  byId("generateBtn").textContent=t("generateBtn");
+  byId("publishBtn").textContent=t("publishBtn");
+  byId("downloadBtn").textContent=t("downloadBtn");
+  byId("exportBtn").textContent=t("exportBtn");
+  byId("clearBtn").textContent=t("clearBtn");
+  byId("assistantTitle").textContent=t("assistantTitle");
+  ["Name","School","Grade","Teacher","Level","Explicit","Sign","Logic","Missed","Assistant"].forEach(function(k){
+    byId("th"+k).textContent=t("th"+k);
+  });
+  byId("focusSelect").options[0].textContent=t("focusSigns");
+  byId("focusSelect").options[1].textContent=t("focusLogic");
+  byId("focusSelect").options[2].textContent=t("focusMixed");
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-lang")===state.lang);
+  });
+}
+function renderStats(){
+  byId("scoreValue").textContent=state.score;
+  var combo=state.session?(state.session.combo||0):0;
+  var c=byId("comboValue");c.textContent="x"+Math.max(1,combo);
+  c.classList.toggle("hot",combo>1);
+  var n=Math.max(0,state.lives);
+  byId("livesValue").textContent="♥".repeat(n)+"♡".repeat(3-n);
+  byId("onlineBtn").classList.toggle("on",state.online);
+  byId("offlineBtn").classList.toggle("on",!state.online);
+  var dot=byId("aiDot");
+  dot.className="dot "+(state.online?(aiAvailable?"ok":"off"):"off");
+  byId("aiStatus").textContent=!state.online?t("aiOffline"):!aiServerOk?t("aiNoServer"):aiAvailable?t("aiReady"):t("aiNoKey");
+  byId("modeHint").textContent=state.online?t("onlineModeHint"):t("offlineModeHint");
+  var teacher=isTeacher();
+  if(!teacher&&state.tab==="teacher"){state.tab="play";save();}
+  byId("tabTeacherBtn").classList.toggle("hidden",!teacher);
+  byId("tabPlayBtn").classList.toggle("on",state.tab==="play");
+  byId("tabTeacherBtn").classList.toggle("on",state.tab==="teacher");
+  byId("tabSocialBtn").classList.toggle("on",state.tab==="social");
+  byId("tabProfileBtn").classList.toggle("on",state.tab==="profile");
+  byId("tabProfileBtn").classList.toggle("hidden",!!state.profileHidden);
+  byId("tabPlay").classList.toggle("hidden",state.tab!=="play");
+  byId("tabTeacher").classList.toggle("hidden",state.tab!=="teacher");
+  byId("tabSocial").classList.toggle("hidden",state.tab!=="social");
+  byId("tabProfile").classList.toggle("hidden",state.tab!=="profile");
+  var chip=byId("profileChip"), p=state.profile;
+  chip.innerHTML=state.profileAuthed&&p
+    ? "👤 <b>"+esc(p.fio.split(/\s+/)[0])+"</b> · "+esc(p.grade||"")
+    : "👤 "+esc(t("profileChipEmpty").replace(/^👤\s*/,""));
+}
+function renderLevelOptions(){
+  var sel=byId("levelSelect"), prev=sel.value;
+  sel.innerHTML="";
+  allLevels().forEach(function(l){
+    var o=document.createElement("option");o.value=l.id;
+    o.textContent=(l.source==="ai"||l.source==="manual"?"★ ":"")+"D"+(l.difficulty||5)+" · "+L(l.title);
+    sel.appendChild(o);
+  });
+  if(prev && allLevels().some(function(l){return l.id===prev;}))sel.value=prev;
+  else if(state.session)sel.value=state.session.levelId;
+  byId("pubCount").textContent=t("publishedCount")+": "+(state.customLevels||[]).length;
+  byId("pubDot").className="dot "+((state.customLevels||[]).length?"ok":"");
+}
+function renderLevel(){
+  var level=currentLevel();
+  if(!level)return;
+  if(!state.session||state.session.levelId!==level.id){state.session=freshSession(level.id);save();}
+  var s=state.session;
+  byId("levelTitle").textContent=L(level.title);
+  byId("levelSubject").textContent=L(level.subject)+" · "+(level.source==="ai"?t("customBadge"):t("builtinBadge"));
+  byId("statementText").textContent=L(level.statement);
+  byId("gameOver").classList.toggle("hidden",!s.gameOver);
+
+  var list=byId("stepsList");list.innerHTML="";
+  level.steps.forEach(function(st,i){
+    var att=s.attempts[st.id]||{};
+    var btn=document.createElement("button");btn.type="button";
+    btn.className="step"+(s.activeStep===st.id?" sel":"")+(att.correct?" good":"")+(att.wrong?" bad":"");
+    btn.innerHTML='<span class="num">'+(i+1)+'</span><span class="txt">'+esc(L(st.text))+'</span>'+
+      (att.correct?'<span class="flag">✓</span>':"")+
+      (att.wrong?'<span class="flag">− 1 ♥</span>':"");
+    btn.onclick=function(){selectStep(st.id);};
+    list.appendChild(btn);
+  });
+
+  var selected=level.steps.filter(function(x){return x.id===s.activeStep;})[0];
+  var canPlay=!s.finished&&!s.gameOver&&!assistantActive();
+  byId("selectedHint").textContent=selected?t("stepSelected"):t("selectStep");
+  byId("catchBtn").disabled=!selected||!canPlay;
+  byId("confidentBtn").disabled=!selected||!canPlay;
+  byId("finishBtn").disabled=s.gameOver||assistantActive();
+  renderResult();renderLevelOffer();
+}
+function renderLevelOffer(){
+  var b=byId("nextLevelOffer");b.classList.add("hidden");if(!nextSuggestion)return;b.classList.remove("hidden");
+  if(nextSuggestion.done){b.innerHTML="<h3>✓ "+esc(t("allLevelsDone"))+"</h3>";return;}
+  var lv=allLevels().filter(function(x){return x.id===nextSuggestion.id;})[0];
+  if(!lv){nextSuggestion=null;return b.classList.add("hidden");}
+  b.innerHTML="<h3>"+esc(t("nextOfferTitle"))+"</h3><p class='mini'>"+esc(t("nextOfferText"))+"</p><p><b>D"+(lv.difficulty||5)+" · "+esc(L(lv.title))+"</b></p><button type='button' class='btn violet' id='nextLevelBtn'>"+esc(t("nextOfferBtn"))+"</button>";
+  byId("nextLevelBtn").onclick=function(){nextSuggestion=null;state.session=freshSession(lv.id);state.combo=0;catchStepId=null;selectedCategory=null;byId("levelSelect").value=lv.id;save();renderStats();renderLevel();renderCatchForm();};
+}
+function renderResult(){
+  var box=byId("resultBanner"), s=state.session;
+  box.classList.add("hidden");
+  if(!s||!s.finished)return;
+  box.classList.remove("hidden");
+  box.classList.toggle("warn",s.missed>0);
+  if(s.missed>0){
+    box.innerHTML="<h3>"+esc(t("missedFound"))+"</h3><p class='mini'>"+esc(t("missedFoundHint"))+"</p>";
+  }else{
+    box.innerHTML="<h3>✓ "+esc(t("allCaught"))+"</h3><p class='mini'>"+esc(t("allCaughtHint"))+"</p>";
+  }
+}
+function renderCatchForm(){
+  var box=byId("catchForm");
+  box.classList.toggle("hidden",!catchStepId);
+  if(!catchStepId)return;
+  var level=currentLevel(), step=level.steps.filter(function(x){return x.id===catchStepId;})[0];
+  if(!step){catchStepId=null;box.classList.add("hidden");return;}
+  var cats=byId("catList");cats.innerHTML="";
+  [["explicit",t("catExplicit"),t("catExplicitHint")],
+   ["sign",t("catSign"),t("catSignHint")],
+   ["logic",t("catLogic"),t("catLogicHint")]].forEach(function(row){
+    var b=document.createElement("button");b.type="button";
+    b.className="cat"+(selectedCategory===row[0]?" on":"");
+    b.innerHTML="<b>"+esc(row[1])+"</b><small>"+esc(row[2])+"</small>";
+    b.onclick=function(){selectedCategory=row[0];renderCatchForm();};
+    cats.appendChild(b);
+  });
+  var chips=byId("fixChips");chips.innerHTML="";
+  var variants=[];
+  level.steps.forEach(function(x){
+    if(x.error && x.id!==step.id && variants.indexOf(L(x.error.fix))<0)variants.push(L(x.error.fix));
+  });
+  if(step.error){
+    [L(step.error.fix),L(step.text)].forEach(function(v){if(v&&variants.indexOf(v)<0)variants.push(v);});
+  }
+  variants=variants.slice(0,5);
+  if(!variants.length)variants=[L(step.text)];
+  variants.forEach(function(v){
+    var c=document.createElement("button");c.type="button";c.className="chip";c.textContent=v;
+    c.onclick=function(){byId("fixInput").value=v;};
+    chips.appendChild(c);
+  });
+  if(!byId("fixInput").value){
+    var label=document.createElement("span");label.className="mini";label.style.width="100%";
+    label.textContent=t("candidates");chips.insertBefore(label,chips.firstChild);
+  }
+}
+function renderJournal(){
+  var body=byId("journalBody");body.innerHTML="";
+  var rows=(state.results||[]).slice().reverse();
+  if(!rows.length){
+    body.innerHTML="<tr><td colspan='10'>"+esc(t("emptyJournal"))+"</td></tr>";return;
+  }
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+esc(r.name)+"</td><td>"+esc(r.school||"—")+"</td><td>"+esc(r.grade||"—")+
+      "</td><td>"+esc(r.teacher||"—")+"</td><td>"+esc(r.level)+"</td><td>"+(r.explicit||0)+
+      "</td><td>"+(r.sign||0)+"</td><td>"+(r.logic||0)+"</td><td>"+(r.missed||0)+
+      "</td><td>"+esc(r.assistant?t("yes"):t("no"))+"</td>";
+    body.appendChild(tr);
+  });
+}
+function renderPreview(){
+  var box=byId("preview");
+  box.classList.toggle("hidden",!previewLevel);
+  byId("publishBtn").disabled=!previewLevel;
+  byId("downloadBtn").disabled=!previewLevel;
+  if(!previewLevel)return;
+  var html="<h3>"+esc(t("previewTitle"))+": "+esc(L(previewLevel.title))+"</h3><p class='mini'>"+esc(L(previewLevel.statement))+"</p>";
+  previewLevel.steps.forEach(function(st,i){
+    html+="<div class='pstep"+(st.error?" err":"")+"'>"+(i+1)+". "+esc(L(st.text))+
+      (st.error?" <b>["+esc(t("cat"+st.error.category.charAt(0).toUpperCase()+st.error.category.slice(1)))+"]</b>":"")+"</div>";
+  });
+  box.innerHTML=html;
+}
+/* ------------------------- profile / registration ------------------------ */
+function profileField(id,label,placeholder,value,type){
+  return "<div><label for='"+id+"'>"+esc(label)+"</label><input id='"+id+"' type='"+(type||"text")+
+    "' value='"+esc(value||"")+"' placeholder='"+esc(placeholder)+"'></div>";
+}
+function captureProfileDraft(){
+  if(!byId("profFio"))return;
+  profileDraft={school:byId("profSchool").value,grade:byId("profGrade").value,
+    fio:byId("profFio").value,teacher:byId("profTeacher").value,
+    login:byId("profLogin").value,pass:byId("profPass").value,
+    role:byId("profRole").value,teacherCode:byId("profTeacherCode").value,
+    consent:byId("profConsent").checked};
+}
+function captureLoginDraft(){
+  if(!byId("loginName"))return;
+  loginDraft={login:byId("loginName").value,pass:byId("loginPass").value};
+}
+function profileValues(){return profileDraft||state.profile||{};}
+function hashPassword(pw,salt){
+  try{
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      var data=new TextEncoder().encode(salt+"|"+pw);
+      return crypto.subtle.digest("SHA-256",data).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);}).join("");
+      });
+    }
+  }catch(e){}
+  var h=2166136261,s=salt+"|"+pw;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*16777619)>>>0;}
+  return Promise.resolve(h.toString(16));
+}
+function renderProfile(){
+  var card=byId("profileCard"),panel=byId("profileBody"),p=state.profile;
+  card.classList.toggle("profile-collapsed",!!state.profileCollapsed);
+  byId("collapseProfileBtn").textContent=state.profileCollapsed?t("expandBtn"):t("collapseBtn");
+  byId("hideProfileBtn").textContent=state.profileHidden?t("showTabBtn"):t("hideTabBtn");
+  byId("profileMini").textContent=(p&&state.profileAuthed)
+    ? t("signedInAs")+" "+p.fio+" · "+(p.school||"")+" "+(p.grade||"") : "";
+
+  if(!p||profileEditing){
+    var v=profileValues();
+    var role=v.role||"student";
+    panel.innerHTML="<p class='mini'>"+esc(t("profileEmpty"))+"</p><div class='profile-grid'>"+
+      "<div><label for='profRole'>"+esc(t("roleLabel"))+"</label><select id='profRole'>"+
+      "<option value='student'"+(role==="student"?" selected":"")+">"+esc(t("roleStudent"))+"</option>"+
+      "<option value='teacher'"+(role==="teacher"?" selected":"")+">"+esc(t("roleTeacher"))+"</option></select></div>"+
+      profileField("profSchool",t("schoolLabel"),t("schoolPlaceholder"),v.school)+""+
+      profileField("profGrade",t("gradeLabel"),t("gradePlaceholder"),v.grade)+""+
+      profileField("profFio",t("fioLabel"),t("fioPlaceholder"),v.fio)+""+
+      profileField("profTeacher",t("teacherLabel"),t("teacherPlaceholder"),v.teacher)+""+
+      profileField("profLogin",t("loginLabel"),t("loginPlaceholder"),v.login)+""+
+      profileField("profPass",t("passwordLabel"),t("passwordPlaceholder"),"","password")+
+      "<div id='profTeacherCodeWrap' class='"+(role==="teacher"?"":"hidden")+"'>"+
+      "<label for='profTeacherCode'>"+esc(t("teacherCodeLabel"))+"</label>"+
+      "<input id='profTeacherCode' type='password' autocomplete='off' placeholder='"+esc(t("teacherCodePlaceholder"))+"' value='"+esc(v.teacherCode||"")+"'>"+
+      "<p class='mini'>"+esc(t("firstTeacherHint"))+"</p></div>"+
+      "</div><div class='consentbox'><b>"+esc(t("consentTitle"))+"</b><p>"+esc(t("consentText"))+
+      "</p><label><input type='checkbox' id='profConsent'"+(v.consent?" checked":"")+
+      "><span>"+esc(t("consentLabel"))+"</span></label></div>"+
+      "<p class='mini'>"+esc(t("profileNote"))+"</p>"+
+      "<div class='tools'><button type='button' class='btn primary' id='profSubmit'>"+
+      esc(p?t("updateProfileBtn"):t("saveProfileBtn"))+"</button>"+
+      (p?"<button type='button' class='btn ghost' id='profCancelEdit'>"+esc(t("cancelBtn"))+"</button>":"")+"</div>";
+    byId("profRole").onchange=function(){
+      captureProfileDraft();
+      byId("profTeacherCodeWrap").classList.toggle("hidden",this.value!=="teacher");
+    };
+    byId("profSubmit").onclick=saveProfile;
+    if(byId("profCancelEdit"))byId("profCancelEdit").onclick=function(){
+      profileEditing=false;profileDraft=null;renderProfile();};
+    return;
+  }
+  if(!state.profileAuthed){
+    var d=loginDraft||{};
+    panel.innerHTML="<p class='mini'>"+esc(t("loginNote"))+"</p><div class='profile-grid'>"+
+      profileField("loginName",t("loginLabel"),t("loginPlaceholder"),d.login)+""+
+      profileField("loginPass",t("passwordLabel"),t("passwordPlaceholder"),d.pass,"password")+
+      "</div><div class='tools'><button type='button' class='btn primary' id='loginSubmit'>"+esc(t("loginBtn"))+"</button></div>";
+    byId("loginSubmit").onclick=loginProfile;
+    return;
+  }
+  var when=String(p.registeredAt||"").slice(0,10);
+  panel.innerHTML="<div class='profile-summary'><span>"+esc(t("roleLabel")+": "+t(p.role==="teacher"?"roleTeacher":"roleStudent"))+"</span><span>"+esc(t("thName")+": "+p.fio)+"</span><span>"+
+    esc(t("thSchool")+": "+(p.school||"—"))+"</span><span>"+esc(t("thGrade")+": "+(p.grade||"—"))+
+    "</span><span>"+esc(t("thTeacher")+": "+(p.teacher||"—"))+"</span><span>"+esc(t("loginLabel")+": "+p.login)+
+    "</span><span>"+esc(t("registeredAt")+": "+(when||"—"))+"</span><span>"+esc(t("consentDate")+": "+
+    String(p.consentDate||"").slice(0,10))+"</span></div>"+
+    "<div class='tools'><button type='button' class='btn violet' id='editProfileBtn'>"+esc(t("editProfileBtn"))+
+    "</button><button type='button' class='btn ghost' id='logoutBtn'>"+esc(t("logoutBtn"))+"</button></div>";
+  byId("editProfileBtn").onclick=function(){profileDraft=null;profileEditing=true;state.profileCollapsed=false;renderProfile();};
+  byId("logoutBtn").onclick=function(){
+    state.profileAuthed=false;state.profileCollapsed=false;profileDraft=null;loginDraft=null;
+    save();renderStats();renderProfile();};
+}
+async function saveProfile(){
+  var g=function(id){return byId(id).value.trim();},rg=byId("profRole"),tc=byId("profTeacherCode");
+  var v={school:g("profSchool"),grade:g("profGrade"),fio:g("profFio"),teacher:g("profTeacher"),login:g("profLogin"),
+    pass:byId("profPass").value,role:rg?rg.value:"student",code:tc?tc.value.trim():"",consent:byId("profConsent").checked};
+  if(!v.fio){toast(t("fioRequired"));return;}
+  if(!v.login){toast(t("loginRequired"));return;}
+  var old=state.profile,keep=!!(old&&old.login===v.login&&!v.pass);
+  if(!v.pass&&!keep){toast(t("passwordRequired"));return;}
+  if(v.pass&&v.pass.length<4&&!keep){toast(t("shortPassword"));return;}
+  if(!v.consent){toast(t("consentRequired"));return;}
+  if(v.role==="teacher"&&!v.teacher){toast(t("teacherFioRequired"));return;}
+  if(v.role==="teacher"&&!(old&&old.role==="teacher")){
+    if(!v.code){toast(t("teacherCodeRequired"));return;}
+    var saved=localStorage.getItem(TEACHER_CODE_KEY),h=await hashPassword(v.code,"qatetap-teacher-code");
+    if(saved&&h!==saved){toast(t("wrongTeacherCode"));return;}
+    if(!saved)localStorage.setItem(TEACHER_CODE_KEY,h);
+  }
+  var salt=keep?old.salt:(String(Date.now())+"-"+Math.random().toString(36).slice(2));
+  var passHash=keep?old.passHash:await hashPassword(v.pass,salt),now=new Date().toISOString();
+  state.profile={school:v.school,grade:v.grade,fio:v.fio,teacher:v.teacher,login:v.login,role:v.role,
+    salt:salt,passHash:passHash,consent:true,consentDate:(old&&old.consentDate)||now,registeredAt:(old&&old.registeredAt)||now};
+  state.profileAuthed=true;profileEditing=false;
+  if(!state.name)state.name=v.fio;byId("studentName").value=state.name;
+  state.profileCollapsed=true;profileDraft=null;loginDraft=null;
+  save();renderAll();toast(t("profileSaved"));
+}
+async function loginProfile(){
+  var login=byId("loginName").value.trim(),pass=byId("loginPass").value,p=state.profile;
+  if(!login){toast(t("loginRequired"));return;}
+  if(!pass){toast(t("passwordRequired"));return;}
+  var h=await hashPassword(pass,p.salt);
+  if(login!==p.login||h!==p.passHash){toast(t("wrongPassword"));return;}
+  state.profileAuthed=true;state.profileCollapsed=true;
+  state.name=p.fio;byId("studentName").value=p.fio;
+  loginDraft=null;profileDraft=null;
+  save();renderAll();toast(t("signedInAs")+" "+p.fio);
+}
+function toggleProfileCollapse(){
+  captureProfileDraft();captureLoginDraft();
+  state.profileCollapsed=!state.profileCollapsed;
+  save();renderProfile();
+}
+function toggleProfileTab(){
+  captureProfileDraft();captureLoginDraft();
+  state.profileHidden=!state.profileHidden;
+  if(state.profileHidden&&state.tab==="profile")state.tab="play";
+  save();renderStats();renderProfile();
+}
+function openProfileFromChip(){
+  captureProfileDraft();captureLoginDraft();
+  state.profileHidden=false;state.profileCollapsed=false;state.tab="profile";
+  save();renderStats();renderProfile();
+}
+function renderAll(){applyI18n();renderStats();renderLevelOptions();renderLevel();renderCatchForm();renderJournal();renderPreview();renderProfile();
+  window.dispatchEvent(new Event("qatetap:render"));}
+
+/* --------------------------- player mechanics ----------------------------- */
+function assistantActive(){return byId("assistantPanel").classList.contains("show");}
+function selectStep(id){
+  if(assistantActive()){toast(t("finishBlocked"));return;}
+  var s=state.session;
+  if(!s||s.finished||s.gameOver)return;
+  s.activeStep=(s.activeStep===id?null:id);
+  catchStepId=null;selectedCategory=null;
+  save();renderLevel();renderCatchForm();
+}
+function loseLife(){
+  var s=state.session;s.lives=Math.max(0,s.lives-1);s.combo=0;state.combo=0;
+  if(s.lives===0)s.gameOver=true;
+  save();renderStats();renderLevel();
+}
+function findStep(id){return currentLevel().steps.filter(function(x){return x.id===id;})[0];}
+function openCatch(){
+  var s=state.session;
+  if(!s.activeStep){toast(t("noSelection"));return;}
+  var st=findStep(s.activeStep);
+  if(!st)return;
+  if(!st.error){
+    s.attempts[st.id]={wrong:true};
+    s.activeStep=null;catchStepId=null;
+    loseLife();toast(t("noErrorHere"));
+    save();renderLevel();renderCatchForm();return;
+  }
+  catchStepId=st.id;selectedCategory=null;
+  var input=byId("fixInput");if(input)input.value="";
+  renderCatchForm();
+}
+function markCorrect(){
+  var s=state.session;
+  if(!s.activeStep){toast(t("noSelection"));return;}
+  var st=findStep(s.activeStep);
+  s.activeStep=null;catchStepId=null;
+  if(st&&st.error){
+    s.attempts[st.id]={wrong:true};
+    loseLife();toast(t("noErrorHere"));
+  }else if(st){
+    s.attempts[st.id]={correctStep:true};
+    toast(t("markedRight"));save();renderLevel();renderCatchForm();
+  }
+}
+function confirmCatch(){
+  if(!catchStepId)return;
+  if(!selectedCategory){toast(t("chooseCategory"));return;}
+  var given=byId("fixInput").value;
+  if(!given.trim()){toast(t("writeFix"));return;}
+  var st=findStep(catchStepId),s=state.session;
+  var ok=st&&st.error&&selectedCategory===st.error.category&&fixOK(given,st.error);
+  if(ok){
+    s.attempts[st.id]={caught:true,correct:true,category:selectedCategory,correction:given};
+    s.counts[selectedCategory]=(s.counts[selectedCategory]||0)+1;
+    s.combo=(s.combo||0)+1;
+    state.combo=s.combo;
+    var weight={explicit:10,sign:20,logic:35}[selectedCategory]||10;
+    var mult=Math.min(s.combo,5);
+    state.score+=weight*mult;
+    toast(t("caughtOk")+" +"+weight*mult+" ("+t("comboLabel")+" x"+mult+")");
+  }else{
+    s.attempts[st.id]={caught:false,correct:false,category:selectedCategory,correction:given,wrong:true};
+    loseLife();toast(t("caughtBad"));
+  }
+  catchStepId=null;selectedCategory=null;s.activeStep=null;
+  save();renderStats();renderLevel();renderCatchForm();
+}
+function finishCheck(){
+  var s=state.session,level=currentLevel();
+  if(!s||s.finished)return;
+  s.finished=true;
+  var missed=[];
+  level.steps.forEach(function(st){
+    if(st.error && !(s.attempts[st.id]&&s.attempts[st.id].correct))missed.push(st.id);
+  });
+  s.missed=missed.length;
+  s.queue=missed.map(function(id){return {id:id,stage:0,ex:0,answered:false,done:false};});
+  var prof=state.profile&&state.profileAuthed?state.profile:null;
+  var result={id:Date.now(),name:(state.name||"").trim()||t("studentDefault"),
+    school:prof?prof.school:"",grade:prof?prof.grade:"",teacher:prof?prof.teacher:"",
+    level:L(level.title),explicit:s.counts.explicit||0,sign:s.counts.sign||0,logic:s.counts.logic||0,
+    missed:missed.length,assistant:missed.length===0,date:new Date().toISOString()};
+  state.results.push(result);
+  if(state.results.length>300)state.results=state.results.slice(-300);
+  s.resultId=result.id;
+  if(missed.length===0){
+    state.score+=20;
+    var diff=Number(level.difficulty)||5,target=Math.min(10,diff+1);
+    var pool=allLevels().filter(function(x){return x.id!==level.id&&(Number(x.difficulty)||5)>=target;});
+    pool.sort(function(a,b){return (Number(a.difficulty)||5)-(Number(b.difficulty)||5);});
+    nextSuggestion=pool.length?{id:pool[0].id}:{done:true};
+  }else{nextSuggestion=null;}
+  save();renderStats();renderLevel();renderJournal();
+  if(missed.length)openAssistant();else toast(t("allCaught")+" +20");
+}
+function restart(){
+  if(assistantActive()){toast(t("finishBlocked"));return;}
+  state.session=freshSession(currentLevel().id);
+  state.combo=0;catchStepId=null;selectedCategory=null;nextSuggestion=null;
+  save();renderStats();renderLevel();renderCatchForm();
+}
+
+/* ------------------------- AI assistant (3 stages) ------------------------ */
+function renderAssistant(){
+  var s=state.session;
+  if(!s){closeAssistant();return;}
+  var item=s.queue.filter(function(q){return !q.done;})[0];
+  if(!item){finishAssistantAll();return;}
+  var level=currentLevel();
+  var step=level.steps.filter(function(x){return x.id===item.id;})[0];
+  if(!step||!step.error){item.done=true;save();renderAssistant();return;}
+  var err=step.error;
+  byId("assistantStage").textContent=t("stageLabel")+" "+((item.stage||0)+1)+" / 3 · "+L(level.title);
+  var dots=byId("stageDots").children;
+  for(var i=0;i<dots.length;i++)dots[i].classList.toggle("on",i<=(item.stage||0));
+  var body=byId("assistantBody"),foot=byId("assistantFooter");
+  foot.innerHTML="";
+  function btn(label,cls,fn){
+    var b=document.createElement("button");b.type="button";b.className="btn "+cls;
+    b.textContent=label;b.onclick=fn;foot.appendChild(b);return b;
+  }
+  if(item.stage===0){
+    body.innerHTML="<h3>"+esc(t("stage1Title"))+"</h3><p>"+esc(L(err.explain))+"</p><p class='mini'>"+esc(L(step.text))+"</p>";
+    btn(t("stage1Btn"),"violet",function(){item.stage=1;save();renderAssistant();});
+  }else if(item.stage===1){
+    var li=(err.solution||[]).map(function(x){return "<li>"+esc(typeof x==="string"?x:L(x))+"</li>";}).join("");
+    body.innerHTML="<h3>"+esc(t("stage2Title"))+"</h3><ol>"+li+"</ol><p class='mini'>"+esc(L(err.fix))+"</p>";
+    btn(t("stage2Btn"),"violet",function(){item.stage=2;item.ex=0;item.answered=false;save();renderAssistant();});
+  }else{
+    var ex=(err.examples||[])[item.ex]||{q:{ru:"",kz:""},a:{ru:"",kz:""},hint:{ru:"",kz:""}};
+    body.innerHTML="<h3>"+esc(t("stage3Title"))+" · "+t("exampleCount")+" "+(item.ex+1)+" / 3</h3>"+
+      "<div class='qbig'>"+esc(L(ex.q))+"</div><div class='exrow'><input id='exInput' autocomplete='off' placeholder='"+esc(t("fixPlaceholder"))+"' "+(item.answered?"disabled":"")+"></div>"+
+      "<div class='feedback "+(item.answered?"ok":"")+"' id='exFeedback'>"+(item.answered?esc(t("answerOk"))+" "+esc(L(ex.a)):"")+"</div>";
+    if(item.answered){
+      var last=item.ex>=2;
+      btn(last?t("finishExamplesBtn"):t("nextBtn"),"violet",function(){
+        if(last){
+          item.done=true;
+          state.mastered[currentLevel().id+":"+item.id]=true;
+          save();renderAssistant();
+        }else{item.ex++;item.answered=false;save();renderAssistant();}
+      });
+    }else{
+      btn(t("checkBtn"),"primary",function(){
+        var val=byId("exInput").value;
+        var feedback=byId("exFeedback");
+        if(answerOK(val,ex.a.ru)||answerOK(val,ex.a.kz)){
+          item.answered=true;feedback.className="feedback ok";
+          feedback.textContent=t("answerOk")+" "+L(ex.a);
+          var inp=byId("exInput");inp.disabled=true;
+          renderAssistantFooterOnly(item,lastButton(item));
+        }else{
+          feedback.className="feedback no";
+          feedback.textContent=t("answerNo")+" "+L(ex.hint);
+        }
+      });
+    }
+  }
+}
+function lastButton(item){return item.ex>=2?t("finishExamplesBtn"):t("nextBtn");}
+function renderAssistantFooterOnly(item,label){
+  var foot=byId("assistantFooter");foot.innerHTML="";
+  var b=document.createElement("button");b.type="button";b.className="btn violet";b.textContent=label;
+  b.onclick=function(){
+    if(item.ex>=2){item.done=true;state.mastered[currentLevel().id+":"+item.id]=true;save();renderAssistant();}
+    else{item.ex++;item.answered=false;save();renderAssistant();}
+  };
+  foot.appendChild(b);
+}
+function openAssistant(){
+  if(!state.session||!state.session.queue.some(function(q){return !q.done;})){finishAssistantAll();return;}
+  byId("assistantBackdrop").classList.remove("hidden");
+  var p=byId("assistantPanel");p.classList.remove("hidden");
+  requestAnimationFrame(function(){p.classList.add("show");p.setAttribute("aria-hidden","false");});
+  renderAssistant();
+}
+function closeAssistant(){
+  var p=byId("assistantPanel");p.classList.remove("show");p.setAttribute("aria-hidden","true");
+  byId("assistantBackdrop").classList.add("hidden");
+}
+function finishAssistantAll(){
+  closeAssistant();
+  var s=state.session;
+  if(s&&s.resultId){
+    var r=state.results.filter(function(x){return x.id===s.resultId;})[0];
+    if(r){r.assistant=true;save();renderJournal();}
+  }
+  toast(t("mastered"));
+}
+
+/* ------------------------------- teacher --------------------------------- */
+async function checkHealth(){
+  if(!state.online){renderStats();return;}
+  byId("aiStatus").textContent=t("aiChecking");
+  try{
+    var r=await fetch("/api/health",{cache:"no-store"});var j=await r.json();
+    aiServerOk=true;aiAvailable=!!j.ai;
+  }catch(e){aiServerOk=false;aiAvailable=false;}
+  renderStats();
+}
+async function generate(){
+  if(!isTeacher()){toast(t("noTeacherAccess"));return;}
+  if(assistantActive()){toast(t("finishBlocked"));return;}
+  if(!state.online){toast(t("aiErrorOffline"));return;}
+  var btn=byId("generateBtn");btn.disabled=true;
+  byId("teacherStatus").textContent=t("generating");
+  var fd=new FormData();
+  fd.append("text",byId("teacherText").value);
+  fd.append("lang",state.lang);
+  fd.append("focus",byId("focusSelect").value);
+  fd.append("difficulty",byId("difficultySelect").value);
+  var file=byId("teacherFile").files[0];
+  if(file)fd.append("file",file);
+  try{
+    var r=await fetch("/api/generate-level",{method:"POST",body:fd});
+    var j=await r.json();
+    if(!r.ok||!j.ok)throw new Error(j.error||"error");
+    previewLevel=j.level;renderPreview();
+    byId("teacherStatus").textContent="✓ "+L(previewLevel.title);
+  }catch(e){
+    previewLevel=null;renderPreview();
+    byId("teacherStatus").textContent=t("aiError")+" ("+String(e.message||e).slice(0,120)+")";
+  }finally{btn.disabled=false;}
+}
+function publish(allow){
+  if(!isTeacher()&&!allow){toast(t("noTeacherAccess"));return;}
+  if(!previewLevel)return;
+  var exists=false;
+  state.customLevels.forEach(function(l,i){if(l.id===previewLevel.id){state.customLevels[i]=previewLevel;exists=true;}});
+  if(!exists)state.customLevels.push(previewLevel);
+  save();renderLevelOptions();toast(t("levelSaved"));
+}
+function downloadJSON(){
+  if(!isTeacher()){toast(t("noTeacherAccess"));return;}
+  if(!previewLevel)return;
+  var text=JSON.stringify(previewLevel);
+  var size=new Blob([text]).size;
+  byId("teacherStatus").textContent=t("jsonSize")+": "+size+" B"+(size>15*1024?" (!)":"");
+  download(text,"qatetap-"+previewLevel.id+".json","application/json;charset=utf-8");
+}
+function download(text,name,type){
+  var blob=new Blob([text],{type:type});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},300);
+}
+function exportCSV(){
+  var heads=[t("thName"),t("thSchool"),t("thGrade"),t("thTeacher"),t("thLevel"),
+    t("thExplicit"),t("thSign"),t("thLogic"),t("thMissed"),t("thAssistant")];
+  function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+  var lines=[heads.map(cell).join(";")];
+  (state.results||[]).forEach(function(r){
+    lines.push([r.name,r.school||"",r.grade||"",r.teacher||"",r.level,r.explicit||0,
+      r.sign||0,r.logic||0,r.missed||0,r.assistant?t("yes"):t("no")].map(cell).join(";"));
+  });
+  var date=new Date().toISOString().slice(0,10);
+  download("\ufeff"+lines.join("\r\n"),"qatetap-journal-"+date+".csv","text/csv;charset=utf-8");
+}
+function switchTab(which){
+  if(assistantActive()){toast(t("finishBlocked"));return;}
+  if(which==="teacher"&&!isTeacher()){toast(t("noTeacherAccess"));return;}
+  state.tab=which;save();renderStats();
+}
+
+/* -------------------------------- events -------------------------------- */
+document.querySelectorAll("[data-lang]").forEach(function(b){
+  b.onclick=function(){
+    captureProfileDraft();captureLoginDraft();
+    state.lang=b.getAttribute("data-lang");save();renderAll();
+    if(assistantActive())renderAssistant();};
+});
+byId("onlineBtn").onclick=function(){state.online=true;save();renderStats();checkHealth();};
+byId("offlineBtn").onclick=function(){state.online=false;save();renderStats();};
+byId("tabPlayBtn").onclick=function(){switchTab("play");};
+byId("tabTeacherBtn").onclick=function(){switchTab("teacher");};
+byId("tabSocialBtn").onclick=function(){switchTab("social");};
+byId("tabProfileBtn").onclick=function(){switchTab("profile");};
+byId("profileChip").onclick=openProfileFromChip;
+byId("collapseProfileBtn").onclick=toggleProfileCollapse;
+byId("hideProfileBtn").onclick=toggleProfileTab;
+byId("studentName").oninput=function(){state.name=this.value;save();};
+byId("levelSelect").onchange=function(){
+  if(assistantActive()){toast(t("finishBlocked"));renderLevelOptions();return;}
+  state.session=freshSession(this.value);state.combo=0;
+  catchStepId=null;selectedCategory=null;nextSuggestion=null;
+  save();renderStats();renderLevel();renderCatchForm();
+};
+byId("catchBtn").onclick=openCatch;
+byId("confidentBtn").onclick=markCorrect;
+byId("finishBtn").onclick=finishCheck;
+byId("restartBtn").onclick=restart;
+byId("confirmBtn").onclick=confirmCatch;
+byId("cancelBtn").onclick=function(){catchStepId=null;selectedCategory=null;renderCatchForm();};
+byId("generateBtn").onclick=generate;
+byId("publishBtn").onclick=publish;
+byId("downloadBtn").onclick=downloadJSON;
+byId("exportBtn").onclick=exportCSV;
+byId("clearBtn").onclick=function(){
+  if(!window.confirm(t("clearConfirm")))return;
+  state.results=[];save();renderJournal();
+};
+
+/* -------------------------------- startup -------------------------------- */
+if(!state.name&&state.profile&&state.profile.fio)state.name=state.profile.fio;
+byId("studentName").value=state.name||"";
+renderAll();
+checkHealth();
+if(state.session&&state.session.queue&&state.session.queue.some(function(q){return !q.done;})){
+  openAssistant();
+}
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+  });
+}
+window.QateTapBridge={
+  getState:function(){return state;},
+  reload:function(){state=loadState();},
+  save:function(){save();},
+  render:function(){renderAll();},
+  t:function(k){return t(k);},
+  esc:function(s){return esc(s);},
+  toast:function(m){toast(m);},
+  byId:function(id){return byId(id);},
+  switchTab:function(x){switchTab(x);},
+  isTeacher:isTeacher,
+  allLevels:allLevels,
+  hashPassword:hashPassword,
+  setPreview:function(l){previewLevel=l;renderPreview();},
+  publish:function(a){publish(a);},
+  playLevel:function(id){var lv=allLevels().filter(function(x){return x.id===id;})[0];if(!lv)return;state.session=freshSession(id);state.combo=0;catchStepId=null;selectedCategory=null;nextSuggestion=null;byId("levelSelect").value=id;save();renderStats();renderLevel();renderCatchForm();},
+  downloadJSON:function(){downloadJSON();},
+  addResult:function(r){
+    state.results.push(r);
+    if(state.results.length>300)state.results=state.results.slice(-300);
+    save();renderJournal();renderStats();
+  }
+};
+})();
+</script>
+<script src="/static/social.js?v=8"></script>
+<script src="/static/manual.js?v=8"></script>
+<script src="/static/selfgen.js?v=12"></script>
+</body>
+</html>
