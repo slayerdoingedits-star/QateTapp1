@@ -7,7 +7,8 @@ const TUNNEL = "https://correction-broader-recovered-stakeholders.trycloudflare.
 
 
 const origFetch = window.fetch;
-window.fetch = (url, opts) => origFetch(typeof url === "string" && url.startsWith("/") ? TUNNEL + url : url, opts);
+window.fetch = (url, opts) => origFetch(typeof url === "string" && url.includes("api/") ? TUNNEL + (url.startsWith("/") ? "" : "/") + url : url, opts);
+
 </script>
 
 <meta charset="utf-8">
