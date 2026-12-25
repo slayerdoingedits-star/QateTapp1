@@ -1,22 +1,14 @@
 <!DOCTYPE html>
-
 <html lang="ru">
 <head>
-  <script>
-const TUNNEL = "https://franchise-promotional-timeline-facilitate.trycloudflare.com";
-const origFetch = window.fetch;
-window.fetch = (url, opts) => origFetch(typeof url === "string" && url.includes("api/") ? TUNNEL + (url.startsWith("/") ? "" : "/") + url : url, opts);
-
-</script>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
 <meta name="description" content="ҚатеТап — офлайн-тренажёр: Қатені тап / Поймай ошибку">
 <title>ҚатеТап — Қатені тап / Поймай ошибку</title>
-<link rel="manifest" href="static/manifest.json">
+<link rel="manifest" href="/static/manifest.json">
 <link rel="icon" type="image/svg+xml" href="static/icon.svg">
-<link rel="apple-touch-icon" href="static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 <style>
 :root{
   --bg:#0b1020;--bg2:#111a31;--card:#151f39;--card2:#1b2746;--line:#2b3a5e;
@@ -267,7 +259,7 @@ footer{max-width:1180px;margin:22px auto 0;padding:0 16px;color:var(--muted);fon
               <button type="button" class="btn primary" id="confirmBtn"></button>
               <button type="button" class="btn ghost" id="cancelBtn"></button>
             </div>
-            <div class="chips" id="fixChips"></div>
+            <div class="chips hidden" id="fixChips"></div>
           </div>
 
           <div class="result hidden" id="resultBanner"></div>
@@ -391,11 +383,11 @@ var I18N = {
   offlineBtn:{ru:"Офлайн (Аул)",kz:"Офлайн (Ауыл)"},
   tabPlay:{ru:"🎮 Игра: ҚатеТап",kz:"🎮 Ойын: ҚатеТап"},
   tabTeacher:{ru:"👩‍🏫 Учителю",kz:"👩‍🏫 Мұғалімге"},
-  levelLabel:{ru:"Уровень / контролная",kz:"Деңгей / бақылау жұмысы"},
+  levelLabel:{ru:"Уровень / контрольная",kz:"Деңгей / бақылау жұмысы"},
   studentLabel:{ru:"Имя ученика",kz:"Оқушының есімі"},
   studentPlaceholder:{ru:"Введи имя",kz:"Есіміңді жаз"},
   studentDefault:{ru:"Ученик",kz:"Оқушы"},
-  playHint:{ru:"Кликни шаг → выбери категорию → впиши исправление. Нажатие на верный шаг стоит одной жизни.",kz:"Қадамды бас → санатты таңда → түзетуді жаз. Дұрыс қадамды басу бір өмірді алады."},
+  playHint:{ru:"Шаг → категория → исправление. Верный шаг = −1 ♥.",kz:"Қадам → санат → түзету. Дұрыс қадам = −1 ♥."},
   statementTitle:{ru:"Жизненная задача (PISA, 7–9 кл.)",kz:"Өмірлік есеп (PISA, 7–9 сынып)"},
   solutionTitle:{ru:"Решение одноклассника — найди ошибки",kz:"Сыныптасының шешімі — қателерді тап"},
   levelLabelShort:{ru:"Уровень",kz:"Деңгей"},
@@ -413,13 +405,15 @@ var I18N = {
   catSignHint:{ru:"скобки, модуль, степень · +20",kz:"жақша, модуль, дәреже · +20"},
   catLogicHint:{ru:"сноска *, текст, таблица · +35",kz:"* ескерту, мәтін, кесте · +35"},
   fixTitle:{ru:"Правильное исправление шага (выбери или введи)",kz:"Қадамның дұрыс түзетілуі (таңда немесе жаз)"},
-  fixPlaceholder:{ru:"Например: −2x + 6",kz:"Мысалы: −2x + 6"},
+  fixPlaceholder:{ru:"Впиши исправление",kz:"Түзетуді жаз"},
   candidates:{ru:"Подсказки-кандидаты",kz:"Ұсынылатын нұсқалар"},
   confirmBtn:{ru:"Подтвердить",kz:"Растау"},
   cancelBtn:{ru:"Отмена",kz:"Болдырмау"},
   caughtOk:{ru:"Поймал! Шаг исправлен.",kz:"Ұстадың! Қадам түзетілді."},
-  caughtBad:{ru:"Не совпало: категория или исправление неверны.",kz:"Сәйкес келмеді: санат не түзету дұрыс емес."},
-  noErrorHere:{ru:"Здесь ошибки нет — одна жизнь потеряна. Не тыкай наугад!",kz:"Мұнда қате жоқ — бір өмір кетті. Көзсіз баспа!"},
+  caughtBad:{ru:"Не совпало: санат или исправление.",kz:"Сәйкес келмеді."},
+  noErrorHere:{ru:"Здесь ошибки нет — −1 ♥.",kz:"Мұнда қате жоқ — −1 ♥."},
+  errorWasHere:{ru:"Ошибка здесь была — одна жизнь потеряна.",kz:"Мұнда қате болған — бір өмір кетті."},
+  stepClosed:{ru:"Этот шаг уже закрыт.",kz:"Бұл қадам жабылған."},
   markedRight:{ru:"Верный шаг отмечен.",kz:"Дұрыс қадам белгіленді."},
   noSelection:{ru:"Сначала выбери шаг",kz:"Алдымен қадамды таңда"},
   chooseCategory:{ru:"Выбери категорию ошибки",kz:"Қате санатын таңда"},
@@ -427,17 +421,17 @@ var I18N = {
   allCaught:{ru:"Отлично! Все ошибки пойманы",kz:"Жарайсың! Барлық қателер ұсталды"},
   allCaughtHint:{ru:"Пропущенных ошибок нет — ИИ-ассистент не понадобился. +20 бонусных баллов.",kz:"Жіберілген қате жоқ — ИИ-көмекші қажет емес. +20 қосымша ұпай."},
   missedFound:{ru:"Есть пропуски — ИИ-ассистент откроется сам",kz:"Жіберулер бар — ИИ-көмекші өзі ашылады"},
-  missedFoundHint:{ru:"Пройди 3 этапа по каждой пропущенной ошибке, иначе плашка не закроется.",kz:"Әр жіберілген қате бойынша 3 кезеңнен өт, әйтпесе плашка жабылмайды."},
+  missedFoundHint:{ru:"3 этапа по каждой пропущенной ошибке — иначе плашка не закроется.",kz:"Әр қатеге 3 кезең — плашка жабылмайды."},
   gameOver:{ru:"Жизни закончились",kz:"Өмірлер аяқталды"},
-  gameOverHint:{ru:"Слишком много наугадных кликов. Начни уровень заново.",kz:"Көп рет көзсіз бастың. Деңгейді қайта баста."},
+  gameOverHint:{ru:"Слишком много промахов. Начни заново.",kz:"Көпibr промах. Қайта баста."},
   restartBtn:{ru:"Начать заново",kz:"Қайта бастау"},
   finishBlocked:{ru:"Сначала заверши работу с ИИ-ассистентом",kz:"Алдымен ИИ-көмекшімен жұмысты аяқта"},
   aiReady:{ru:"ИИ доступен (gemini-2.5-flash)",kz:"ИИ қолжетімді (gemini-2.5-flash)"},
   aiNoKey:{ru:"ИИ не настроен — вшитые уровни работают",kz:"ИИ реттелмеген — енгізілген деңгейлер жұмыс істейді"},
-  aiNoServer:{ru:"Нет связи с сервером — откройте по IP ПК",kz:"Сервермен байланыс жоқ — ПК IP арқылы ашыңыз"},
+  aiNoServer:{ru:"ИИ-сервер не найден — локальные шаблоны работают",kz:"ИИ сервері табылмады — жергілікті үлгілер жұмыс істейді"},
   aiOffline:{ru:"Офлайн: только кэш",kz:"Офлайн: тек кэш"},
-  offlineModeHint:{ru:"Офлайн-режим: серверге запросов нет. Все задания и разборы берутся из localStorage и Service Worker.",kz:"Офлайн-режим: серверге сұрау жоқ. Барлық тапсырмалар мен талдаулар localStorage мен Service Worker-ден алынады."},
-  onlineModeHint:{ru:"Онлайн: генератор учителя использует Gemini, остальное работает локально.",kz:"Онлайн: мұғалім генераторы Gemini пайдаланады, қалғаны жергілікті жұмыс істейді."},
+  offlineModeHint:{ru:"Офлайн: без запросов к серверу. Всё из локального кэша.",kz:"Офлайн: серверге сұрау жоқ. Бәрі жергілікті кэштен."},
+  onlineModeHint:{ru:"Онлайн: Gemini для генерации, остальное локально.",kz:"Онлайн: Gemini генерация үшін, қалғаны жергілікті."},
   aiChecking:{ru:"Проверяю доступность ИИ…",kz:"ИИ қолжетімділігін тексеріп жатырмын…"},
   assistantTitle:{ru:"ИИ-ассистент «ҚатеТап»",kz:"ИИ-көмекші «ҚатеТап»"},
   stageLabel:{ru:"Этап",kz:"Кезең"},
@@ -473,13 +467,13 @@ var I18N = {
   previewTitle:{ru:"Предпросмотр уровня",kz:"Деңгейдің алдын ала көрінісі"},
   howTitle:{ru:"Как это работает",kz:"Қалай жұмыс істейді"},
   howSub:{ru:"Принцип: человек учится, проверяя чужие ошибки.",kz:"Қағида: адам басқалардың қатесін тексеріп үйренеді."},
-  how1:{ru:"Ученик ищет 2–3 ошибки в 5–6 шагах «решения одноклассника».",kz:"Оқушы «сыныптасының шешімінің» 5–6 қадамынан 2–3 қатені іздейді."},
-  how2:{ru:"За верную ловлю — очки по категории и рост комбо; за тык в верный шаг — минус жизнь.",kz:"Дұрыс ұстау үшін — санат бойынша ұпай және комбо; дұрыс қадамды басқаны үшін — бір өмір кетеді."},
-  how3:{ru:"Пропущенная ошибка запускает обязательные 3 этапа ИИ-ассистента.",kz:"Жіберілген қате ИИ-көмекшінің міндетті 3 кезеңін іске қосады."},
-  offlineNote:{ru:"Опубликованные уровни лежат в localStorage и доступны без интернета; JSON можно передать ученикам через флешку или мессенджер.",kz:"Жарияланған деңгейлер localStorage-де сақталып, интернетсіз қолжетімді; JSON-ды флешка не мессенджер арқылы беруге болады."},
+  how1:{ru:"2–3 ошибки в 5–6 шагах решения.",kz:"5–6 қадамнан 2–3 қатені табу."},
+  how2:{ru:"Верная ловля = очки и комбо; верный шаг = −1 ♥.",kz:"Дұрыс ұстау = ұпай мен комбо; дұрыс қадам = −1 ♥."},
+  how3:{ru:"Пропуск запускает 3 этапа ИИ-ассистента.",kz:"Жіберу ИИ-көмекшінің 3 кезеңін ашады."},
+  offlineNote:{ru:"Уровни хранятся локально и работают без интернета; JSON передают через флешку или мессенджер.",kz:"Деңгейлер жергілікті сақталып, интернетсіз жұмыс істейді; JSON-ды флешкамен не чатпен беріңіз."},
   publishedCount:{ru:"Опубликовано уровней",kz:"Жарияланған деңгейлер"},
   tableTitle:{ru:"Журнал контролёра",kz:"Бақылаушы журналы"},
-  tableSub:{ru:"Результаты прохождения и отработка пропущенных ошибок в плашке ИИ-ассистента.",kz:"Өту нәтижелері және ИИ-көмекші плашкасындағы жіберілген қателерді өңдеу."},
+  tableSub:{ru:"Результаты и отработка пропущенных ошибок.",kz:"Нәтижелер мен жіберілген қателерді өңдеу."},
   thName:{ru:"Имя ученика",kz:"Оқушының есімі"},
   thSchool:{ru:"Школа",kz:"Мектеп"},
   thGrade:{ru:"Класс",kz:"Сынып"},
@@ -565,7 +559,7 @@ var BUILTIN = [
   steps:[
     {id:"s1",text:{ru:"Запишем длину укороченной ленты: 2x − 6.",kz:"Қысқартылған лентаның ұзындығын жазамыз: 2x − 6."},error:null},
     {id:"s2",text:{ru:"Раскроем скобки: −(2x − 6) = −2x − 6.",kz:"Жақшаны ашамыз: −(2x − 6) = −2x − 6."},
-      error:{category:"sign",
+      error:{category:"sign",answers:["−2x + 6"],
         fix:{ru:"−(2x − 6) = −2x + 6",kz:"−(2x − 6) = −2x + 6"},
         explain:{ru:"Минус перед скобками — это множитель −1: он меняет знак у КАЖДОГО слагаемого внутри. Одноклассник изменил знак только у 2x, а −6 оставил минусом. Проверь при x = 5: −(10 − 6) = −4, а −2·5 − 6 = −16 — явно не сходится.",
                  kz:"Жақша алдындағы минус — −1 көбейткіші: ол ішіндегі ӘРБІР мүшенің таңбасын өзгертеді. Оқушы тек 2x таңбасын өзгертті, ал −6-ны солай қалдырды. x = 5 кезінде тексеріңіз: −(10 − 6) = −4, ал −2·5 − 6 = −16 — сәйкес келмейді."},
@@ -579,7 +573,7 @@ var BUILTIN = [
           {q:{ru:"−(2a + 5) = ?",kz:"−(2a + 5) = ?"},a:{ru:"−2a − 5",kz:"−2a − 5"},hint:{ru:"Плюс внутри станет минусом.",kz:"Ішіндегі плюс минусқа айналады."}}
         ]}},
     {id:"s3",text:{ru:"Модуль числа −5 равен −5, потому что модуль сохраняет знак числа.",kz:"−5 санының модулі −5-ке тең, өйткені модуль санның таңбасын сақтайды."},
-      error:{category:"sign",
+      error:{category:"sign",answers:["|−5| = 5","5"],
         fix:{ru:"|−5| = 5, модуль — расстояние до нуля и не бывает отрицательным.",kz:"|−5| = 5, модуль — нөлге дейінгі қашықтық, теріс болмайды."},
         explain:{ru:"Модуль |a| — расстояние от точки a до нуля на числовой прямой. Расстояние не может быть отрицательным. По правилу |a| = −a при a < 0, поэтому |−5| = −(−5) = 5, а не −5.",
                  kz:"Модуль |a| — сан осіндегі a нүктесінен нөлге дейінгі қашықтық. Қашықтық теріс болмайды. a < 0 болғанда |a| = −a ережесі бойынша |−5| = −(−5) = 5, −5 емес."},
@@ -593,7 +587,7 @@ var BUILTIN = [
           {q:{ru:"|−2| + |−4| = ?",kz:"|−2| + |−4| = ?"},a:{ru:"6",kz:"6"},hint:{ru:"Оба модуля положительные.",kz:"Екі модуль де оң."}}
         ]}},
     {id:"s4",text:{ru:"Возведём −3 в квадрат: −3² = 9, так как минус тоже возводится в степень.",kz:"−3-ті квадраттаймыз: −3² = 9, өйткені минус та дәрежеге көтеріледі."},
-      error:{category:"sign",
+      error:{category:"sign",answers:["−3² = −9","−9"],
         fix:{ru:"−3² = −(3²) = −9, а (−3)² = 9 — скобки меняют порядок действий.",kz:"−3² = −(3²) = −9, ал (−3)² = 9 — жақша әрекеттер ретін өзгертеді."},
         explain:{ru:"Степень относится только к числу, перед которым стоит знак, если нет скобок. Значит −3² = −(3·3) = −9. В скобках основание равно −3, и (−3)² = (−3)·(−3) = 9. Одноклассник перепутал эти две записи.",
                  kz:"Дәреже таңбасы алдындағы санға ғана қатысты, егер жақша болмаса. Сондықтан −3² = −(3·3) = −9. Жақшада негіз −3, ал (−3)² = (−3)·(−3) = 9. Оқушы осы екі жазылуды шатастырды."},
@@ -607,7 +601,7 @@ var BUILTIN = [
           {q:{ru:"−5² + 1 = ?",kz:"−5² + 1 = ?"},a:{ru:"−24",kz:"−24"},hint:{ru:"−25 + 1.",kz:"−25 + 1."}}
         ]}},
     {id:"s5",text:{ru:"Проверим скобочный случай: (−3)² = (−3)·(−3) = 9.",kz:"Жақшалы жағдайды тексерейік: (−3)² = (−3)·(−3) = 9."},error:null},
-    {id:"s6",text:{ru:"Итог после исправлений: −(2x − 6) = −2x + 6, |−5| = 5, −3² = −9, (−3)² = 9.",kz:"Түзетуден кейінгі қорытынды: −(2x − 6) = −2x + 6, |−5| = 5, −3² = −9, (−3)² = 9."},error:null}
+    {id:"s6",text:{ru:"Сведём все три проверки вместе и запишем итоговый вывод.",kz:"Үш тексеруді біріктіріп, қорытындыны жазамыз."},error:null}
   ]
 },
 {
@@ -619,7 +613,7 @@ var BUILTIN = [
   steps:[
     {id:"s1",text:{ru:"За 6 месяцев без скидки: 1200 · 6 = 7200 тенге.",kz:"6 айлық тариф жеңілдіксіз: 1200 · 6 = 7200 теңге."},error:null},
     {id:"s2",text:{ru:"Скидка 20%: 7200 − 20 = 7180 тенге.",kz:"20% жеңілдік: 7200 − 20 = 7180 теңге."},
-      error:{category:"explicit",
+      error:{category:"explicit",answers:["1440","5760"],
         fix:{ru:"20% от 7200 = 1440, значит 7200 − 1440 = 5760 тенге.",kz:"7200-дың 20%-ы = 1440, сондықтан 7200 − 1440 = 5760 теңге."},
         explain:{ru:"Процент — это сотая часть числа. 20% от 7200 = 7200 · 20/100 = 1440. Ученик вычел голое число 20 вместо двадцати процентов от суммы: получилась описка в счёте на 1420 тенге.",
                  kz:"Пайыз — санның жүздік бөлігі. 7200-дың 20%-ы = 7200 · 20/100 = 1440. Оқушы соманың жиырма пайызын емес, 20 деген санды алып тастады: 1420 теңгелік есеп қатесі шықты."},
@@ -633,7 +627,7 @@ var BUILTIN = [
         ]}},
     {id:"s3",text:{ru:"Учтём сноску *: первый месяц без скидки. Добавим разницу 1200 − 960 = 240, получим 5760 + 240 = 6000 тенге.",kz:"* Ескертуді ескереміз: бірінші айда жеңілдік жоқ. 1200 − 960 = 240 айырмасын қосамыз: 5760 + 240 = 6000 теңге."},error:null},
     {id:"s4",text:{ru:"Доплата за 2 ГБ сверх 5: 2 · 200 = 400. Вычтем уже применённую скидку 240: 400 − 240 = 160 тенге.",kz:"5 ГБ-дан тыс 2 ГБ үшін қосымша: 2 · 200 = 400. Қолданылған жеңілдікті тағы алып тастаймыз: 400 − 240 = 160 теңге."},
-      error:{category:"sign",
+      error:{category:"sign",answers:["400","6000 + 400 = 6400"],
         fix:{ru:"Скидка уже учтена в абонентской плате: доплата за 2 ГБ = 2 · 200 = 400 тенге, вычитать 240 нельзя.",kz:"Жеңілдік абоненттік төлемде ескерілген: 2 ГБ үшін қосымша = 2 · 200 = 400 теңге, 240-ды алуға болмайды."},
         explain:{ru:"Знак минус здесь применён дважды к одной и той же скидке. Сначала 240 учтено в абонентской плате (шаг 3), а здесь его снова вычли из доплаты за трафик. Доплата за лишние ГБ — отдельная часть тарифа, к ней скидка не относится. Потеря знака искажает итог на 240 тенге.",
                  kz:"Минус мұнда бір жеңілдікке екі рет қолданылды. Алдымен 240 абоненттік төлемде ескерілді (3-қадам), мұнда қайтадан трафик қосымшасынан алынды. Артық ГБ үшін төлем — тарифтің бөлек бөлігі, оған жеңілдік қатысты емес. Таңба қатесі қорытындыны 240 теңгеге бұрмалайды."},
@@ -646,9 +640,9 @@ var BUILTIN = [
           {q:{ru:"900 − (100 + 200) = ?",kz:"900 − (100 + 200) = ?"},a:{ru:"600",kz:"600"},hint:{ru:"Сначала скобки: 300.",kz:"Алдымен жақша: 300."}},
           {q:{ru:"350 − 150 − 100 = ?",kz:"350 − 150 − 100 = ?"},a:{ru:"100",kz:"100"},hint:{ru:"Действуй слева направо.",kz:"Солдан оңға қарай әрекет ет."}}
         ]}},
-    {id:"s5",text:{ru:"По правильному счёту за 6 месяцев и 7 ГБ: 6000 + 400 = 6400 тенге.",kz:"Дұрыс есеп бойынша 6 айға және 7 ГБ үшін: 6000 + 400 = 6400 теңге."},error:null},
+    {id:"s5",text:{ru:"Сложим исправленную абонентскую плату и доплату за трафик.",kz:"Түзетілген абоненттік төлем мен трафик қосымшасын қосамыз."},error:null},
     {id:"s6",text:{ru:"Сноску про 5 ГБ можно не учитывать — это просто рекламная фраза.",kz:"5 ГБ туралы ескертуді елемеуге болады — бұл жарнамалық сөз ғана."},
-      error:{category:"logic",
+      error:{category:"logic",answers:["200","5 − 3 = 2; 2 · 100 = 200"],
         fix:{ru:"Сноска меняет цену: каждый ГБ сверх 5 стоит 200 тенге, её нельзя игнорировать.",kz:"Ескерту бағаны өзгертеді: 5 ГБ-дан асқан әр ГБ 200 теңге, оны елемеуге болмайды."},
         explain:{ru:"Звёздочка * отсылает к мелкому шрифту — это часть условия, а не реклама. Там сказано, что каждый ГБ сверх пяти стоит 200 тенге. Ученик проигнорировал скрытое условие, поэтому его вывод о цене неверен. В PISA именно такие сноски чаще всего меняют ответ.",
                  kz:"Жұлдызша * ұсақ қарпіге сілтейді — бұл жарнама емес, шарттың бөлігі. Онда 5 ГБ-дан асқан әр ГБ 200 теңге тұратыны айтылған. Оқушы жасырын шартты елемеді, сондықтан баға туралы қорытындысы қате. PISA-да дәл осындай ескертулер жиі жауапты өзгертеді."},
@@ -658,7 +652,7 @@ var BUILTIN = [
                   {ru:"Сделай вывод только из полного условия.",kz:"Қорытындыны тек толық шарттан жаса."}],
         examples:[
           {q:{ru:"Тариф 1000 т, скидка 10% не действует в первый месяц. Сколько за первый месяц?",kz:"Тариф 1000 тг, 10% жеңілдік бірінші айда қолданылмайды. Бірінші айға қанша?"},a:{ru:"1000",kz:"1000"},hint:{ru:"В первый месяц скидки нет.",kz:"Бірінші айда жеңілдік жоқ."}},
-          {q:{ru:"В тариф входит 3 ГБ, сверху 100 т за ГБ. Сколько за 5 ГБ?",kz:"Тарифке 3 ГБ кіреді, артығы әр ГБ үшін 100 тг. 5 ГБ қанша тұрады?"},a:{ru:"500",kz:"500"},hint:{ru:"Считай только лишние ГБ и не забудь основной тариф.",kz:"Тек артық ГБ-ны санап, негізгі тарифті ұмытпа."}},
+          {q:{ru:"В тариф входит 3 ГБ, сверху 100 т за ГБ. Сколько доплатить за 5 ГБ?",kz:"Тарифке 3 ГБ кіреді, артығы әр ГБ үшін 100 тг. 5 ГБ үшін қанша қосымша төлеу керек?"},a:{ru:"200",kz:"200"},hint:{ru:"5 − 3 = 2 ГБ, 2 · 100 = 200.",kz:"5 − 3 = 2 ГБ, 2 · 100 = 200."}},
           {q:{ru:"Скидка только при оплате за 6 месяцев. Оплата за 3 месяца — скидка есть?",kz:"Жеңілдік тек 6 ай төлегенде. 3 ай төлесе жеңілдік бар ма?"},a:{ru:"Нет",kz:"Жоқ"},hint:{ru:"Проверь условие со звёздочкой.",kz:"Жұлдызшалы шартты тексер."}}
         ]}}
   ]
@@ -695,36 +689,38 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
 function byId(id){return document.getElementById(id);}
 function toast(msg){var el=byId("toast");el.textContent=msg;el.classList.add("on");
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("on");},2600);}
-function freshSession(levelId){return {levelId:levelId,attempts:{},activeStep:null,finished:false,
-  gameOver:false,queue:[],missed:0,resultId:null,combo:0,counts:{explicit:0,sign:0,logic:0}};}
+function freshSession(levelId){state.lives=3;return {levelId:levelId,attempts:{},activeStep:null,finished:false,
+  lives:3,gameOver:false,queue:[],missed:0,resultId:null,combo:0,counts:{explicit:0,sign:0,logic:0}};}
 function allLevels(){return BUILTIN.concat(state.customLevels||[]);}
 function currentLevel(){return allLevels().filter(function(l){return l.id===(state.session&&state.session.levelId);})[0]||allLevels()[0];}
 function norm(s){
-  return String(s||"").toLowerCase().replace(/\s+/g," ").replace(/[«»]/g,"").trim();
+  return String(s||"").toLowerCase()
+    .replace(/[−–—﹣－]/g,"-")
+    .replace(/[·×]/g,"*")
+    .replace(/[«»"'`]/g,"").replace(/\s+/g," ").trim();
 }
-function tokens(s){return norm(s).split(/[^a-z0-9а-яәіңғүұқөһ]+/).filter(function(x){return x.length>1;});}
+function compact(s){return norm(s).replace(/\s+/g,"").replace(/(\d),(\d)/g,"$1.$2").replace(/[.,;:]+$/g,"");}
 function answerOK(given,expected){
-  var a=norm(given), b=norm(expected);
-  if(!a||!b)return false;
-  if(a===b)return true;
-  if(a.replace(/\s/g,"")===b.replace(/\s/g,""))return true;
-  if(a.length>=4 && b.indexOf(a)>=0)return true;
-  /* "−2x + 6" must be accepted for "−(2x − 6) = −2x + 6". */
-  var segs=b.split("=").map(function(x){return norm(x).split(/[,;:]/)[0].trim();}).filter(Boolean);
-  for(var k=0;k<segs.length;k++){
-    if(segs[k]===a || (a.length>=2 && segs[k].indexOf(a)===0))return true;
+  var a=compact(given);if(!a)return false;
+  var list=Array.isArray(expected)?expected:[expected];
+  for(var j=0;j<list.length;j++){
+    var raw=list[j];if(!raw)continue;
+    if(compact(raw)===a)return true;
+    var parts=String(raw).split("=");
+    for(var i=1;i<parts.length;i++){
+      var seg=parts[i].split(/[,;:]/)[0];
+      if(compact(seg)===a)return true;
+    }
+    var tail=String(raw).split(/[,;:]/).pop();
+    if(compact(tail)===a)return true;
   }
-  var na=a.match(/-?\d+[.,]?\d*/g)||[];
-  var nb=[];(b.match(/-?\d+[.,]?\d*/g)||[]).forEach(function(n){if(nb.indexOf(n)<0)nb.push(n);});
-  for(var i=0;i<nb.length;i++){if(na.indexOf(nb[i])<0)return false;}
-  var ta=tokens(a), tb=[];
-  tokens(b).forEach(function(w){if(tb.indexOf(w)<0)tb.push(w);});
-  if(!tb.length)return false;
-  var hit=0;tb.forEach(function(w){if(ta.indexOf(w)>=0)hit++;});
-  return hit/tb.length>=0.6 && a.length>=Math.min(3,b.length*0.4);
+  return false;
 }
 function fixOK(given,error){
-  return answerOK(given,error.fix.ru)||answerOK(given,error.fix.kz);
+  if(!given||!error)return false;
+  var list=error.answers||[];
+  if(answerOK(given,list))return true;
+  return answerOK(given,[error.fix.ru,error.fix.kz]);
 }
 
 /* ------------------------------ rendering -------------------------------- */
@@ -766,7 +762,7 @@ function renderStats(){
   var combo=state.session?(state.session.combo||0):0;
   var c=byId("comboValue");c.textContent="x"+Math.max(1,combo);
   c.classList.toggle("hot",combo>1);
-  var n=Math.max(0,state.lives);
+  var n=Math.max(0,state.session?state.session.lives:state.lives);
   byId("livesValue").textContent="♥".repeat(n)+"♡".repeat(3-n);
   byId("onlineBtn").classList.toggle("on",state.online);
   byId("offlineBtn").classList.toggle("on",!state.online);
@@ -822,6 +818,7 @@ function renderLevel(){
     btn.innerHTML='<span class="num">'+(i+1)+'</span><span class="txt">'+esc(L(st.text))+'</span>'+
       (att.correct?'<span class="flag">✓</span>':"")+
       (att.wrong?'<span class="flag">− 1 ♥</span>':"");
+    if(att.correct||att.correctStep)btn.disabled=true;
     btn.onclick=function(){selectStep(st.id);};
     list.appendChild(btn);
   });
@@ -871,6 +868,9 @@ function renderCatchForm(){
     cats.appendChild(b);
   });
   var chips=byId("fixChips");chips.innerHTML="";
+  var att=(state.session&&state.session.attempts&&state.session.attempts[step.id])||{};
+  if(!att.wrong){chips.classList.add("hidden");return;}
+  chips.classList.remove("hidden");
   var variants=[];
   level.steps.forEach(function(x){
     if(x.error && x.id!==step.id && variants.indexOf(L(x.error.fix))<0)variants.push(L(x.error.fix));
@@ -1075,14 +1075,20 @@ function selectStep(id){
   if(assistantActive()){toast(t("finishBlocked"));return;}
   var s=state.session;
   if(!s||s.finished||s.gameOver)return;
+  var att=s.attempts[id]||{};
+  if(att.correct||att.correctStep){toast(t("stepClosed"));return;}
   s.activeStep=(s.activeStep===id?null:id);
   catchStepId=null;selectedCategory=null;
   save();renderLevel();renderCatchForm();
 }
 function loseLife(){
-  var s=state.session;s.lives=Math.max(0,s.lives-1);s.combo=0;state.combo=0;
-  if(s.lives===0)s.gameOver=true;
+  var s=state.session;s.lives=Math.max(0,s.lives-1);state.lives=s.lives;
+  s.combo=0;state.combo=0;
   save();renderStats();renderLevel();
+  if(s.lives===0){
+    s.gameOver=true;save();renderLevel();toast(t("gameOver"));
+    setTimeout(function(){if(state.session===s&&s.gameOver&&!assistantActive())restart();},1400);
+  }
 }
 function findStep(id){return currentLevel().steps.filter(function(x){return x.id===id;})[0];}
 function openCatch(){
@@ -1090,6 +1096,8 @@ function openCatch(){
   if(!s.activeStep){toast(t("noSelection"));return;}
   var st=findStep(s.activeStep);
   if(!st)return;
+  var prev=s.attempts[st.id]||{};
+  if(prev.correct||prev.correctStep){toast(t("stepClosed"));s.activeStep=null;renderLevel();return;}
   if(!st.error){
     s.attempts[st.id]={wrong:true};
     s.activeStep=null;catchStepId=null;
@@ -1104,10 +1112,12 @@ function markCorrect(){
   var s=state.session;
   if(!s.activeStep){toast(t("noSelection"));return;}
   var st=findStep(s.activeStep);
+  var prev=st?(s.attempts[st.id]||{}):{};
   s.activeStep=null;catchStepId=null;
+  if(prev.correct||prev.correctStep){toast(t("stepClosed"));renderLevel();return;}
   if(st&&st.error){
     s.attempts[st.id]={wrong:true};
-    loseLife();toast(t("noErrorHere"));
+    loseLife();toast(t("errorWasHere"));
   }else if(st){
     s.attempts[st.id]={correctStep:true};
     toast(t("markedRight"));save();renderLevel();renderCatchForm();
@@ -1119,6 +1129,8 @@ function confirmCatch(){
   var given=byId("fixInput").value;
   if(!given.trim()){toast(t("writeFix"));return;}
   var st=findStep(catchStepId),s=state.session;
+  var prev=st?(s.attempts[st.id]||{}):{};
+  if(prev.correct||prev.correctStep){catchStepId=null;selectedCategory=null;s.activeStep=null;toast(t("stepClosed"));renderLevel();renderCatchForm();return;}
   var ok=st&&st.error&&selectedCategory===st.error.category&&fixOK(given,st.error);
   if(ok){
     s.attempts[st.id]={caught:true,correct:true,category:selectedCategory,correction:given};
@@ -1409,8 +1421,8 @@ window.QateTapBridge={
 };
 })();
 </script>
-<script src="static/social.js?v=9"></script>
-<script src="static/manual.js?v=9"></script>
+<script src="static/social.js?v=10"></script>
+<script src="static/manual.js?v=11"></script>
 <script src="static/selfgen.js?v=15"></script>
 </body>
 </html>

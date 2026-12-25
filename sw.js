@@ -1,5 +1,5 @@
-/* ҚатеТап service worker — offline-first shell cache, works in repo subfolders. */
-var CACHE = "qatetap-v15";
+/* ҚатеТап service worker — offline-first shell cache. */
+var CACHE = "qatetap-v16";
 var ROOT = new URL("./", self.registration.scope).href;
 var ASSETS = [
   ROOT,
@@ -11,9 +11,9 @@ var ASSETS = [
   ROOT + "static/icon.svg",
   ROOT + "static/icon-192.png",
   ROOT + "static/icon-512.png",
-  ROOT + "static/social.js?v=9",
-  ROOT + "static/manual.js?v=9",
-  ROOT + "static/selfgen.js?v=13"
+  ROOT + "static/social.js?v=10",
+  ROOT + "static/manual.js?v=11",
+  ROOT + "static/selfgen.js?v=15"
 ];
 var API_PATH = new URL("api/", ROOT).pathname;
 var SW_PATH = new URL("sw.js", ROOT).pathname;
@@ -40,12 +40,18 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
+
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  /* API is never served from cache; offline UI never calls it anyway. */
   if (url.pathname.indexOf(API_PATH) === 0 || url.pathname === SW_PATH) {
     event.respondWith(fetch(req));
     return;
   }
+
+  /* Navigation: network first so a new build shows up immediately;
+     offline fallback stays available from the cache. */
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(new Request(req, { cache: "reload" })).then(function (response) {
@@ -55,11 +61,15 @@ self.addEventListener("fetch", function (event) {
         }
         return response;
       }).catch(function () {
-        return caches.match(ROOT + "index.html").then(function (r) { return r || caches.match(ROOT); });
+        return caches.match(ROOT + "index.html").then(function (r) {
+          return r || caches.match(ROOT);
+        });
       })
     );
     return;
   }
+
+  /* Assets: stale-while-revalidate — instant offline load, background update. */
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (cached) {
       var network = fetch(new Request(req, { cache: "reload" })).then(function (response) {
