@@ -1,19 +1,22 @@
 /* ҚатеТап service worker — offline-first shell cache. */
-var CACHE = "qatetap-v14";
+var CACHE = "qatetap-v16";
+var ROOT = new URL("./", self.registration.scope).href;
 var ASSETS = [
-  "/",
-  "/index.html",
-  "/sw.js",
-  "/static/index.html",
-  "/static/manifest.json",
-  "/static/sw.js",
-  "/static/icon.svg",
-  "/static/icon-192.png",
-  "/static/icon-512.png",
-  "/static/social.js?v=8",
-  "/static/manual.js?v=8",
-  "/static/selfgen.js?v=12"
+  ROOT,
+  ROOT + "index.html",
+  ROOT + "sw.js",
+  ROOT + "static/index.html",
+  ROOT + "static/manifest.json",
+  ROOT + "static/sw.js",
+  ROOT + "static/icon.svg",
+  ROOT + "static/icon-192.png",
+  ROOT + "static/icon-512.png",
+  ROOT + "static/social.js?v=10",
+  ROOT + "static/manual.js?v=11",
+  ROOT + "static/selfgen.js?v=15"
 ];
+var API_PATH = new URL("api/", ROOT).pathname;
+var SW_PATH = new URL("sw.js", ROOT).pathname;
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -42,7 +45,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   /* API is never served from cache; offline UI never calls it anyway. */
-  if (url.pathname.indexOf("/api/") === 0 || url.pathname === "/sw.js") {
+  if (url.pathname.indexOf(API_PATH) === 0 || url.pathname === SW_PATH) {
     event.respondWith(fetch(req));
     return;
   }
@@ -54,12 +57,12 @@ self.addEventListener("fetch", function (event) {
       fetch(new Request(req, { cache: "reload" })).then(function (response) {
         if (response && response.ok && response.type === "basic") {
           var copy = response.clone();
-          caches.open(CACHE).then(function (cache) { cache.put("/index.html", copy); });
+          caches.open(CACHE).then(function (cache) { cache.put(ROOT + "index.html", copy); });
         }
         return response;
       }).catch(function () {
-        return caches.match("/index.html").then(function (r) {
-          return r || caches.match("/");
+        return caches.match(ROOT + "index.html").then(function (r) {
+          return r || caches.match(ROOT);
         });
       })
     );
