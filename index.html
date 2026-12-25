@@ -3,7 +3,7 @@
 <html lang="ru">
 <head>
   <script>
-const TUNNEL = "https://productivity-officially-donor-genius.trycloudflare.com";
+const TUNNEL = " https://merchants-budgets-julian-thomas.trycloudflare.com";
 const origFetch = window.fetch;
 window.fetch = (url, opts) => origFetch(typeof url === "string" && url.includes("api/") ? TUNNEL + (url.startsWith("/") ? "" : "/") + url : url, opts);
 
